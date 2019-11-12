@@ -1,0 +1,14 @@
+include ':JLog2'
+project(':JLog2').projectDir = new File("..\\JLog2")
+
+include ':DataQuery'
+project(':DataQuery').projectDir = new File("..\\DataQuery")
+
+include ':Insistor'
+project(':Insistor').projectDir = new File("..\\Insistor")
+
+include ':QueueProcess'
+project(':QueueProcess').projectDir = new File("..\\QueueProcess")
+
+
+rootProject.name = 'GoApp'

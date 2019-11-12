@@ -1,0 +1,115 @@
+package GoApp.ListingCore.Entities.Collection;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+
+import DataQuery.DataQuery;
+import GoApp.ListingCore.Entities.DeviceCase;
+
+public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
+
+	@Override
+	public synchronized DeviceCase getById(Long id) throws Exception {
+		
+		if (cache.containsKey(id))
+			return cache.get(id);
+		
+		ArrayList<String> wheres = new ArrayList<>();
+		wheres.add("GroupingID = " + id);
+		
+		Collection<DeviceCase> items = get(wheres);
+		
+		if (items.size() == 0)
+			throw new Exception("Device with id - " + id + " - was not found");
+		
+		return new ArrayList<>(items).get(0);
+	}
+	
+	@Override
+	public Collection<DeviceCase> getAll() throws Exception {
+		
+		Collection<String> wheres = new ArrayList<>();
+		wheres.add("ProductCode NOT IN ('FD', '34', '37', '52', '53', '55', '69', '70', '71', '72', '76', '77')");
+		
+		return get(wheres);
+	}
+
+	@Override
+	protected void processData(DataQuery dq) throws Exception {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public Collection<DeviceCase> search(String qry) throws Exception {
+
+		Collection<DeviceCase> result = new ArrayList<>();
+		
+		Collection<String> queries = new ArrayList<>();
+		queries.add(qry);
+		
+		if (qry.contains("|")) {
+			String[] tmp = qry.split("\\|");
+			queries.clear();
+			queries.addAll(Arrays.asList(tmp));
+		}
+		
+		for (DeviceCase dc : getAll()) {
+			
+			boolean add = false;
+			for (String query : queries) {
+				if (dc.toString().toUpperCase().contains(query.toUpperCase()))
+					add = true;
+			}
+			
+			if (add) result.add(dc);
+		}
+		
+		return result;
+	}
+	
+	@Override
+	protected String getSql(Collection<String> wheres) {
+		
+		String query = "SELECT"
+				+ " `GroupingID`,"
+				+ " `WeightLbs`,"
+				+ " `UnitLabel`,"
+				+ " `unt`.`Description`,"
+				+ " `Compatibility`,"
+				+ " `UnitID`,"
+				+ " `MainUnitID`,"
+				+ " `StaticUnitID`,"
+				+ " REPLACE(CONCAT(\"H\", prdclr.ProductCode, prdclr.ColorCode), \"HHCCR\", \"HC\") AS `ProductColorCode`,"
+				+ " `ProductColorID`,"
+				+ " `ProductCode`,"
+				+ " `ColorCode`,"
+				+ " `prdclr`.`Description`,"
+				+ " `HasStrawberryImage`"
+			+ " FROM `cfxb2b_db`.`unit_groupings`"
+			+ " LEFT JOIN `cfxb2b_db`.`units` AS `unt` USING (`UnitID`)"
+			+ " LEFT JOIN `cfxb2b_db`.`unit_groups` AS `untgrp` USING (`GroupID`)"
+			+ " LEFT JOIN `cfxb2b_db`.`uv_product_colors` AS `prdclr` USING (`ProductColorID`)"
+			+ " WHERE `UnitStatusID` IN (1, 2)"
+				+ " AND `ProductCode` IS NOT NULL";
+	
+		if (wheres != null && wheres.size() > 0) {
+			for (String where : wheres)
+				query = query + " AND " + where;
+		}
+		
+		return query;
+	}
+
+	@Override
+	protected DeviceCase objectify(DataQuery dq) throws SQLException, Exception {
+		
+		return new DeviceCase(
+			dq.getLong("GroupingID"),
+			dq.getLong("ProductColorID"),
+			dq.getLong("UnitID")
+		);
+	}
+
+}

@@ -1,0 +1,3 @@
+module GoApp {
+	requires gson;
+}

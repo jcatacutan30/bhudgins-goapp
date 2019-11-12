@@ -1,0 +1,93 @@
+package GoApp.ListingCore.Entities.Collection;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+
+import DataQuery.DataQuery;
+import GoApp.ListingCore.Entities.Brand;
+import GoApp.ListingCore.Entities.Design;
+
+public class DesignCollection extends AbstractEntityCollection<Design> {
+	
+	private HashMap<Long, Design> designTemp = new HashMap<>();
+	
+	@Override
+	public Design getById(Long id) throws Exception {
+
+		ArrayList<String> wheres = new ArrayList<>();
+		wheres.add("DesignID = " + id);
+		
+		Collection<Design> items = get(wheres);
+		
+		if (items.size() == 0)
+			throw new Exception("Design - " + id + " - not found");
+		
+		return items.toArray(new Design[] {})[0];
+	}
+	
+	public Collection<Design> getByLineupID(Long lId) throws Exception {
+		
+		ArrayList<String> wheres = new ArrayList<>();
+		wheres.add("LineupID = " + lId);
+		
+		Collection<Design> items = get(wheres);
+		
+		if (items.size() == 0)
+			throw new Exception("No designs found under lineup - " + lId);
+		
+		return items;
+	}
+
+	@Override
+	public Collection<Design> getAll() throws Exception {
+		throw new UnsupportedOperationException();
+	}
+
+	@Override
+	protected String getSql(Collection<String> wheres) {
+		
+		String sql = "SELECT *"
+				+ " FROM headcase.tblDesignProductAvailability AS dpa"
+				+ " LEFT JOIN headcase.tblDesigns AS dsn USING(DesignID)"
+				+ " LEFT JOIN headcase.tblLineups AS lnp USING(LineupID)"
+				+ " LEFT JOIN cfxb2b_db.lineups_brand AS lnpBrn USING(LineupID)"
+				+ " WHERE"
+				    + " dsn.DesignStatus = 1";
+
+		if (wheres != null && wheres.size() > 0) {
+			for (String where : wheres)
+				sql = sql + " AND " + where;
+		}
+		
+		return sql;
+	}
+
+	@Override
+	protected void processData(DataQuery dq) throws Exception {
+		
+		Long designId = dq.getLong("DesignID");
+		
+		if (!designTemp.containsKey(designId)) {
+			
+			designTemp.put(designId, new Design(dq.getLong("DesignID"),
+					dq.getString("DesignLabel"),  dq.getString("DesignName"),
+					dq.getBoolean("IsFloating"), dq.getLong("LineupID")));
+		}
+		
+		Boolean isApproved = dq.getBoolean("IsApproved");
+		Long brandId = dq.getLong("BrandID");
+		
+		if (dq.wasNull() || Brand.isHeadCaseDesigns(brandId))
+			isApproved = true;
+		
+		designTemp.get(designId).addAvailableProduct(
+				dq.getLong("ProductColorID"), isApproved);
+	}
+
+	@Override
+	protected Design objectify(DataQuery dq) throws SQLException {
+		return designTemp.get(dq.getLong("DesignID"));
+	}
+}
