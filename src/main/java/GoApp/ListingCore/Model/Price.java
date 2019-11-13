@@ -30,7 +30,10 @@ public class Price {
 					.get(priceCategoryId);
 			
 		} catch (NullPointerException exc) {
-			throw new Exception("Price not found");
+			
+			throw new Exception("Price not found - " + currency.name() + "(" + currency.getId() + ")"
+					+ "caseId: " + caseId + ", deviceDisplayId: "
+					+ deviceDisplayId + ", priceCategoryId: " + priceCategoryId);
 		}
 	}
 	
