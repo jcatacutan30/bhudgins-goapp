@@ -49,7 +49,7 @@ public class BastionToRds {
 	}
 	
 	public static int getLocalPort() {
-		return 9000;
+		return 4000;
 	}
 	
 	public static void connect() throws JSchException {
