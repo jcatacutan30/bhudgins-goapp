@@ -1,7 +1,9 @@
 package GoApp.ListingCore.Entities.Mage;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map.Entry;
 
 import com.jcraft.jsch.JSchException;
@@ -46,20 +48,25 @@ public class DesignAttributeOption {
 	}
 	
 	private static void _setOptionValue(Long optionId, Design design) throws Exception {
+		
+		List<String> values = new ArrayList<>();
 
 		String sql = "INSERT IGNORE INTO " + MageDb.table("eav_attribute_option_value")
 					+ " (`option_id`, `store_id`, value)"
-				+ " VALUES (" + optionId + ", 0, '" + design.getCode() + "')";
+				+ " VALUES (" + optionId + ", 0, ?)";
+		
+		values.add(design.getCode());
 
 		for (Entry<Language, Collection<String>> entry : design.getTitles().entrySet()) {
 			
 			Store store = Store.getByLanguage(entry.getKey());
-			sql = sql + ", (" + optionId + ", " + store.getId() + ", '" + entry.getValue().iterator().next() + "')";
+			sql = sql + ", (" + optionId + ", " + store.getId() + ", ?)";
+			values.add(entry.getValue().iterator().next());
 		}
 		
 
 		DataQuery dq = MageDb.getDQ();
-		dq.dataQuery(sql);
+		dq.dataQuery(sql, values);
 		dq.close();
 	}
 	
