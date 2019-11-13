@@ -131,8 +131,14 @@ public class Listing {
 			catch (Exception exc) { throw new MissingTitleException(
 					MissingTitleException.Title.Case, defaultLocale.language); }
 			
-			Double price = Price.get(defaultLocale.currency, child.deviceCase.getCase().getId(),
-					child.deviceCase.getDevice().getDisplayCategoryId(), brand.priceCategoryId());
+			Double price = null;
+			
+			try { price = Price.get(defaultLocale.currency, child.deviceCase.getCase().getId(),
+					child.deviceCase.getDevice().getDisplayCategoryId(), brand.priceCategoryId()); }
+			catch (Exception exc) {
+				throw new Exception("Unable to get price for " + childSku);
+			}
+			
 			Description desc = Description.get(child.lineup.getBrandId(),
 					child.deviceCase.getCase().getId(), defaultLocale);
 			String title = Title.generate(brandTitles, lineupTitles, designTitles,
