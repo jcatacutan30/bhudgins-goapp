@@ -1,30 +1,22 @@
 package GoApp.ListingCore.Model;
 
-import java.rmi.NoSuchObjectException;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.List;
 
 import javax.naming.OperationNotSupportedException;
 
-import GoApp.ListingCore.MissingTitleException;
-import GoApp.ListingCore.Generation.Title;
-import GoApp.ListingCore.Generation.Images.Image;
-import GoApp.Writer.ListingCSVHeader;
+import GoApp.ListingCore.Generation.Filtering;
 import JLog2.JLog;
-import GoApp.ListingCore.Entities.Brand;
-import GoApp.ListingCore.Entities.Case;
 import GoApp.ListingCore.Entities.Design;
 import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
 
 public class Listing {
 	
-	public static Locale defaultLocale = Locale.UK;
-	
 	private Lineup lineup;
 	private boolean isParent = false;
-	private HashMap<String, Object> properties = new HashMap<>();
+	private Long productId;
 
 	
 	/*
@@ -41,6 +33,11 @@ public class Listing {
 	 */
 	private Design design;
 	private DeviceCase deviceCase;
+	
+	
+	
+	public ListingProgress progress = new ListingProgress();
+	public Filter filter = new Filter();
 	
 
 	
@@ -60,6 +57,14 @@ public class Listing {
 		isParent = true;
 	}
 	
+	public void setProductId(Long id) {
+		productId = id;
+	}
+	
+	public Long getProductId() {
+		return productId;
+	}
+	
 	private void parentOnlyOperation() throws OperationNotSupportedException {
 		if (!isParent())
 			throw new OperationNotSupportedException("Operation not supported in children listing");
@@ -70,15 +75,7 @@ public class Listing {
 			throw new OperationNotSupportedException("Operation not supported in a parent listing");
 	}
 	
-	public void setProperty(String key, Object value) {
-		properties.put(key, value);
-	}
-	
-	public Object getProperty(String key) {
-		return properties.get(key);
-	}
-	
-	public void populateData() throws Exception {
+	public void populateChildren() throws Exception {
 		
 		parentOnlyOperation();
 		
@@ -86,8 +83,12 @@ public class Listing {
 		JLog.debug(lineup.getCode() + " (" + designs.size() + " designs)");
 		
 		for (Design design : designs) {
+			
 			for (Long dcId : deviceCases) {
-				Long cId = DeviceCase.collection.getById(dcId).getCase().getId();
+				
+				Long cId = DeviceCase.collection.getById(dcId)
+						.getCase().getId();
+				
 				if (design.isApproved(cId)) {
 					Listing child = new Listing(design.getId(), dcId, lineup);
 					children.add(child);
@@ -95,103 +96,26 @@ public class Listing {
 			}
 		}
 		
-		if (children.size() == 0)
-			JLog.fine("No designs available/approved for " + lineup.getCode());
 		
-		Brand brand = Brand.collection.getById(lineup.getBrandId());
-		
-		Collection<String> brandTitles;
-		try { brandTitles = Brand.collection.getTitle(brand.getId(), defaultLocale); }
-		catch (NoSuchObjectException exc) { throw new MissingTitleException(
-				MissingTitleException.Title.Brand, defaultLocale.language); }
-
-		Collection<String> lineupTitles;
-		try { lineupTitles = lineup.getTitles(defaultLocale); }
-		catch (Exception exc) { throw new MissingTitleException(
-				MissingTitleException.Title.Lineup, defaultLocale.language); }
-		
-		String variationLabels = "designs_" + lineup.getCode().toLowerCase() + "=Design,case_type=Case Type,device=Device";
-		Collection<String> variations = new ArrayList<>();
-		Double lowestPrice = Double.MAX_VALUE;
+		// Filtering 
+		List<Listing> filtered = new ArrayList<>();
 		
 		for (Listing child : children) {
-			
-			String childSku = child.deviceCase.getCode() + "-"
-					+ child.lineup.getCode() + "-"  + child.design.getCode();
-			
-			JLog.fine("Processing " + childSku);
-			
-			Collection<String> designTitles;
-			try { designTitles = child.design.getTitles(defaultLocale); }
-			catch (Exception exc) { throw new MissingTitleException(
-					MissingTitleException.Title.Design, defaultLocale.language); }
-
-			Collection<String> caseTitles;
-			try { caseTitles = Case.collection.getTitle(child.deviceCase.getCase().getId(), defaultLocale); }
-			catch (Exception exc) { throw new MissingTitleException(
-					MissingTitleException.Title.Case, defaultLocale.language); }
-			
-			Double price = null;
-			
-			try { price = Price.get(defaultLocale.currency, child.deviceCase.getCase().getId(),
-					child.deviceCase.getDevice().getDisplayCategoryId(), brand.priceCategoryId()); }
-			catch (Exception exc) {
-				throw new Exception("Unable to get price for " + childSku);
-			}
-			
-			Description desc = Description.get(child.lineup.getBrandId(),
-					child.deviceCase.getCase().getId(), defaultLocale);
-			String title = Title.generate(brandTitles, lineupTitles, designTitles,
-					caseTitles, child.deviceCase.getDevice().getName());
-			String attributes = "designs_" + lineup.getCode().toLowerCase() + "=" + child.design.getCode()
-					+ ",case_type=" + child.deviceCase.getCase().getCode()
-					+ ",device=" + child.deviceCase.getDevice().getCode();
-
-			JLog.debug("Setting images for " + childSku);
-			HashMap<Integer, String> images = Image.get(child.getDesign(), child.getDevice().getCase(), child.getDevice().getDevice());
-			
-			child.setProperty(ListingCSVHeader.Sku.label, childSku);
-			child.setProperty(ListingCSVHeader.Name.label, title);
-			child.setProperty(ListingCSVHeader.Description.label, desc.getDescription());
-			child.setProperty(ListingCSVHeader.Price.label, price);
-			child.setProperty(ListingCSVHeader.UrlKey.label, title.replace(" ", "-").toLowerCase());
-			child.setProperty(ListingCSVHeader.MetaTitle.label, title);
-			child.setProperty(ListingCSVHeader.MetaKeywords.label, title);
-			child.setProperty(ListingCSVHeader.MetaDescription.label, title);
-			child.setProperty(ListingCSVHeader.AdditionalAttributes.label, attributes);
-			
-			if (images.size() > 0)
-				child.setProperty(ListingCSVHeader.CustomImagesHashMap.label, images);
-			
-			variations.add("sku=" + childSku + ",Designs_" + lineup.getCode().toUpperCase() + "="
-					+ child.design.getCode() + ",case_type=" + child.getDevice().getCase().getCode()
-					+ ",device=" + child.getDevice().getDevice().getCode());
-			
-			if (price < lowestPrice) {
-				lowestPrice = price;
-			}
+			if (Filtering.filter(child))
+				filtered.add(child);
 		}
-
-		String title = Title.generate(brandTitles, lineupTitles, null, null, null);
 		
-		JLog.debug("Setting images for " + lineup.getCode());
-		HashMap<Integer, String> images = Image.get(brand, lineup);
+		for (Listing child : filtered)
+			children.remove(child);
 		
-		setProperty(ListingCSVHeader.Sku.label, lineup.getCode());
-		setProperty(ListingCSVHeader.Name.label, title);
-		setProperty(ListingCSVHeader.Description.label, title);
-		setProperty(ListingCSVHeader.Visibility.label, "Catalog, Search");
-		setProperty(ListingCSVHeader.Price.label, lowestPrice);
-		setProperty(ListingCSVHeader.UrlKey.label, title.replace(" ", "-").toLowerCase());
-		setProperty(ListingCSVHeader.MetaTitle.label, title);
-		setProperty(ListingCSVHeader.MetaKeywords.label, title);
-		setProperty(ListingCSVHeader.MetaDescription.label, title);
-		setProperty(ListingCSVHeader.ProductType.label, "configurable");
-		setProperty(ListingCSVHeader.ConfigurableVariationLabels.label, variationLabels);
-		setProperty(ListingCSVHeader.ConfigurableVariations.label, String.join("|", variations));
 		
-		if (images.size() > 0)
-			setProperty(ListingCSVHeader.CustomImagesHashMap.label, images);
+		
+		// Children Count Check
+		if (children.size() == 0)
+			throw new Exception("No designs available/approved for " + lineup.getCode());
+		
+		JLog.fine(getLineup().getCode() + " - " + children.size() + " children");
+		
 	}
 	
 	public Design getDesign() throws OperationNotSupportedException {
@@ -267,5 +191,28 @@ public class Listing {
 		}
 		else
 			design.clearTitles();
+	}
+
+	public void dispose() {
+		
+		deviceCases.clear();
+		deviceCase = null;
+		
+		if (isParent()) {
+			
+			for (Listing child : children)
+				child.dispose();
+			children.clear();
+		}
+		
+		if (design != null) {
+			design.dispose();
+			design = null;
+		}
+		
+		if (lineup != null) {
+			lineup.dispose();
+			lineup = null;
+		}
 	}
 }

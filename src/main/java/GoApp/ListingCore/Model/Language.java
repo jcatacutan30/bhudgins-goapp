@@ -7,6 +7,8 @@ public enum Language {
 	EN_UK(1L), EN_US(2L), DE(3L),
 	FR(4L), IT(5L), JA(11L), ES(6L);
 	
+	public static final Language DEFAULT = EN_UK;
+	
 	Long languageId;
 	Language(Long id) {
 		languageId = id;

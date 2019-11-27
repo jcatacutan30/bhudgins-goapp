@@ -55,7 +55,7 @@ public interface TitleCache {
 	}
 
 	/**
-	 * Fetches all applicable title from a cache specified by and entityId and locale
+	 * Fetches all applicable title from a cache specified entityId and locale
 	 * @param entityId
 	 * @param locale
 	 * @return Returns a collection of strings {@code Collection<String>} 
@@ -63,6 +63,20 @@ public interface TitleCache {
 	 */
 	default Collection<String> getTitle(Long entityId, Locale locale) throws NoSuchObjectException {
 		return getTitle(entityId, locale.getLanguage());
+	}
+	
+	/**
+	 * Fetches all applicable title from a cache specified by entityId
+	 * @param entityId
+	 * @return Returns a hashMap of Language (key) and Collection<String> of titles
+	 * @throws NoSuchObjectException
+	 */
+	default HashMap<Language, Collection<String>> getTitles(Long entityId) throws NoSuchObjectException  {
+
+		if (!getTitleCache().containsKey(entityId))
+			throw new NoSuchObjectException("Title for " + entityId + " was not found");
+		
+		return getTitleCache().get(entityId);
 	}
 	
 	/**
@@ -74,11 +88,12 @@ public interface TitleCache {
 	 */
 	default Collection<String> getTitle(Long entityId, Language lang) throws NoSuchObjectException {
 		
-		if (!getTitleCache().containsKey(entityId)
-				|| !getTitleCache().get(entityId).containsKey(lang))
+		HashMap<Language, Collection<String>> entityTitles = getTitles(entityId);
+		
+		if (!entityTitles.containsKey(lang))
 			throw new NoSuchObjectException("Title for " + entityId + " was not found");
 		
-		return getTitleCache().get(entityId).get(lang);
+		return entityTitles.get(lang);
 	}
 	
 	/**

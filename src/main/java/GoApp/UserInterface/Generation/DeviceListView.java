@@ -22,6 +22,7 @@ import javafx.scene.control.SelectionMode;
 public class DeviceListView extends ListView<DeviceCase> {
 	
 	Thread searchThread;
+	Object searchThreadLock = new Object();
 
 	public DeviceListView() {
 
@@ -35,10 +36,12 @@ public class DeviceListView extends ListView<DeviceCase> {
 		(new Thread() {
 			public void run() {
 
-				if (searchThread != null) {
-					while (searchThread.isAlive())
-						searchThread.interrupt();
-					searchThread = null;
+				synchronized(searchThreadLock) {
+					if (searchThread != null) {
+						while (searchThread.isAlive())
+							searchThread.interrupt();
+						searchThread = null;
+					}
 				}
 				
 				searchThread = new Thread() {
@@ -70,6 +73,13 @@ public class DeviceListView extends ListView<DeviceCase> {
 	}
 	
 	private void updateItems(Collection<DeviceCase> devices) {
+		
+		if (!Platform.isFxApplicationThread()) {
+			Platform.runLater(new Runnable() {
+				public void run() { updateItems(devices); }
+			});
+			return;
+		}
 
 	    ObservableList<DeviceCase> oList = FXCollections.observableArrayList();
 	    for (DeviceCase device : devices)

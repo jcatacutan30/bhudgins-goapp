@@ -1,4 +1,4 @@
-package GoApp.ListingCore.Generation.Images;
+package GoApp.ListingCore.Generation;
 
 import java.io.File;
 import java.nio.file.Paths;

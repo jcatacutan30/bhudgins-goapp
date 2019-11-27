@@ -30,6 +30,13 @@ public class Description {
 		
 		for (String feature : features.split(";"))
 			this.features.add(feature);
+		
+		cleanDescription();
+	}
+	
+	private void cleanDescription() {
+		
+		description = description.replaceAll("%0d%0a", "");
 	}
 	
 	public Long getId() {

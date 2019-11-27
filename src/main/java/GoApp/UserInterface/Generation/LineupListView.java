@@ -58,6 +58,13 @@ public class LineupListView extends ListView<Lineup> {
 	
 	private void updateItems(Collection<Lineup> lineups) {
 
+		if (!Platform.isFxApplicationThread()) {
+			Platform.runLater(new Runnable() {
+				public void run() { updateItems(lineups); }
+			});
+			return;
+		}
+
 	    ObservableList<Lineup> oList = FXCollections.observableArrayList();
 	    for (Lineup lineup : lineups)
 	    	oList.add(lineup);

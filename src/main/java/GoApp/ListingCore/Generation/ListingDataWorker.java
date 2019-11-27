@@ -1,0 +1,671 @@
+package GoApp.ListingCore.Generation;
+
+import java.io.NotActiveException;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import DataQuery.DataQuery;
+import GoApp.MageDb;
+import GoApp.ListingCore.MissingDescriptionException;
+import GoApp.ListingCore.Entities.Brand;
+import GoApp.ListingCore.Entities.Case;
+import GoApp.ListingCore.Entities.Design;
+import GoApp.ListingCore.Entities.Device;
+import GoApp.ListingCore.Entities.DeviceCase;
+import GoApp.ListingCore.Entities.Lineup;
+import GoApp.ListingCore.Entities.Mage.Attribute;
+import GoApp.ListingCore.Model.Currency;
+import GoApp.ListingCore.Model.Description;
+import GoApp.ListingCore.Model.Language;
+import GoApp.ListingCore.Model.Listing;
+import GoApp.ListingCore.Model.Price;
+import GoApp.ListingCore.Model.Store;
+import GoApp.ListingCore.TableBuilder.AbstractSqlBuilder;
+import GoApp.ListingCore.TableBuilder.CatalogProductEntityVarchar;
+import GoApp.UserInterface.GoApp;
+import JLog2.JLog;
+import QueueProcess.AbstractFacilitator;
+import QueueProcess.AbstractWorker;
+
+public class ListingDataWorker extends AbstractWorker<Listing> {
+
+	public ListingDataWorker(AbstractFacilitator<Listing> facilitator) {
+		super(facilitator, true, 1);
+	}
+
+	@Override
+	protected void process(Listing item) throws Exception { }
+	
+	@Override
+	protected void processBatch(Collection<Listing> items) throws Exception {
+		
+		try {
+
+			List<Future<Object>> futures = new ArrayList<>();
+			
+			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
+				public Object call() throws Exception {
+					insertCatalogProductEntityVarchar(items);
+					return null;
+				}
+			}));
+			
+			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
+				public Object call() throws Exception {
+					insertCatalogProductEntityDecimal(items);
+					return null;
+				}
+			}));
+			
+			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
+				public Object call() throws Exception {
+					insertCatalogProductEntityInt(items);
+					return null;
+				}
+			}));
+			
+			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
+				public Object call() throws Exception {
+					insertCatalogProductEntityText(items);
+					return null;
+				}
+			}));
+			
+			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
+				public Object call() throws Exception {
+					insertCatalogSearchFullText(items);
+					return null;
+				}
+			}));
+
+			boolean isDone = false;
+			while (!isDone) {
+				
+				try { TimeUnit.SECONDS.sleep(1); }
+				catch (Exception exc) { JLog.printStackTrace(exc); }
+				
+				isDone = true;
+				for (Future<Object> future : futures) {
+					if (!future.isDone()) isDone = false;
+					else future.get();
+				}
+			}
+			
+		} catch (Exception exc) {
+			JLog.printStackTrace(exc);
+		}
+	}
+	
+	
+	private void insertCatalogProductEntityVarchar(Collection<Listing> items) throws Exception {
+		
+		for (Listing item : items) {
+
+			Lineup lineup = item.getLineup();
+			Brand brand = Brand.collection.getById(lineup.getBrandId());
+
+			Store defaultStore = Store.UK;
+			
+			String title = Title.generate(Brand.collection.getTitle(brand.getId(), defaultStore.getLanguage()),
+					lineup.getTitles(Store.UK.getLanguage()), null, null, null);
+			
+			String urlKey = title.replace(" ", "-").toLowerCase();
+			
+			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
+			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
+			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.UrlKey, Store.ALL.getId(), urlKey);
+
+			for (Store store : Store.values()) {
+
+				
+				Collection<String> lineupTitles = null;
+				try { lineupTitles = lineup.getTitles(store.getLanguage()); }
+				catch (Exception exc) {
+					
+					JLog.error("No " + store.getLanguage() + " lineup title found for " + lineup.toString()
+							+ System.lineSeparator() + "Using default language.");
+					
+					lineupTitles = lineup.getTitles(Language.DEFAULT);
+				}
+				
+				title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
+						lineupTitles, null, null, null);
+				
+				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.Name, store.getId(), title);
+				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaTitle, store.getId(), title);
+				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaDescription, store.getId(), title);
+			}
+			
+			
+			for (Listing child : item.getChildren()) {
+				
+				Design design = child.getDesign();
+				DeviceCase deviceCase = child.getDevice();
+				Case caseType = deviceCase.getCase();
+				Device device = deviceCase.getDevice();
+
+				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
+				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
+			
+				for (Store store : Store.values()) {
+					
+					Collection<String> brandTitles = null;
+					try { brandTitles = Brand.collection.getTitle(
+							brand.getId(), store.getLanguage()); }
+					catch (Exception exc) {
+						
+						JLog.error("No " + store.getLanguage() + " brand title found for " + brand.toString()
+								+ System.lineSeparator() + "Using default language.");
+						
+						brandTitles = Brand.collection.getTitle(
+							brand.getId(), Language.DEFAULT);
+					}
+					
+					Collection<String> lineupTitles = null;
+					try { lineupTitles = lineup.getTitles(store.getLanguage()); }
+					catch (Exception exc) {
+						
+						JLog.error("No " + store.getLanguage() + " lineup title found for " + lineup.toString()
+								+ System.lineSeparator() + "Using default language.");
+						
+						lineupTitles = lineup.getTitles(Language.DEFAULT);
+					}
+					
+					Collection<String> designTitles = null;
+					try { designTitles = design.getTitles(store.getLanguage()); }
+					catch (Exception exc) {
+						
+						JLog.error("No " + store.getLanguage() + " design title found for " + design.toString()
+								+ System.lineSeparator() + "Using default language.");
+						
+						designTitles = design.getTitles(Language.DEFAULT);
+					}
+					
+					Collection<String> caseTitles = null;
+					try { caseTitles = Case.collection.getTitle(caseType.getId(), store.getLanguage()); }
+					catch (Exception exc) {
+						
+						JLog.error("No " + store.getLanguage() + " case type title found for " + caseType.toString()
+								+ System.lineSeparator() + "Using default language.");
+						
+						Case.collection.getTitle(caseType.getId(), Language.DEFAULT);
+					}
+					
+					title = Title.generate(brandTitles, lineupTitles, designTitles, caseTitles, device.getName());
+
+					CatalogProductEntityVarchar.add(child.getProductId(), Attribute.Name, store.getId(), title);
+//					cpev.add(child.getProductId(), Attribute.MetaTitle, store.getId(), title);
+//					cpev.add(child.getProductId(), Attribute.MetaDescription, store.getId(), title);
+					
+				} // for Store : Store.values()
+				
+			} // for child : item.getChildren()
+			
+		} // for item : items
+		
+		CatalogProductEntityVarchar.flush();
+	}
+	
+	private void insertCatalogProductEntityDecimal(Collection<Listing> items) throws Exception {
+		
+		StringBuilder sqlBuilder = new StringBuilder();
+		List<Double> values = new ArrayList<>();
+		
+		AbstractSqlBuilder<Double> builder = new AbstractSqlBuilder<>() {
+
+			@Override
+			protected String getInitialSql() {
+				return new StringBuilder("INSERT INTO ")
+						.append(MageDb.table("catalog_product_entity_decimal"))
+						.append("(`attribute_id`, `store_id`, `entity_id`, `value`)")
+						.toString();
+			}
+
+			@Override
+			protected StringBuilder getStringBuilder() { return sqlBuilder; }
+
+			@Override
+			protected List<Double> getValues() { return values; }
+
+			@Override
+			protected Double addItem(Object... item) throws Exception {
+				
+				Long pid = (Long) item[0];
+				Attribute attr = (Attribute) item[1];
+				int storeId = (int) item[2];
+				Double value = (Double) item[3];
+
+				getStringBuilder()
+					.append(" SELECT * FROM (")
+						.append(" SELECT ")
+							.append(attr).append(" AS `attribute_id`, ")
+							.append(storeId).append(" AS `store_id`, ")
+							.append(pid).append(" as `entity_id`, ? AS `value`")
+					.append(") AS `tmp` UNION");
+				
+				return value;
+			}
+
+			@Override
+			protected void query() throws Exception {
+
+				getStringBuilder().delete(getStringBuilder().length() - 6,
+						getStringBuilder().length())
+					.append(" ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
+				
+				try {
+				DataQuery dq = MageDb.getDQ();
+				dq.preparedQueryDouble(getStringBuilder().toString(),
+						getValues());
+				dq.close();
+				} catch (Exception exc) {
+					for (Double value : getValues())
+						JLog.error(value);
+					JLog.error(getStringBuilder().toString());
+					throw exc;
+				}
+			}
+			
+		};
+		
+		for (Store store : Store.values()) {
+			
+			Currency currency = store.getLocale().getCurrency();
+			
+			for (Listing item : items) {
+
+				Double lowestPrice = 1_000_000_000D;
+				Brand brand = Brand.collection.getById(item.getLineup().getBrandId());
+				
+				for (Listing child : item.getChildren()) {
+					
+					String childSku = child.getDevice().getCode() + "-"
+							+ child.getLineup().getCode() + "-"  + child.getDesign().getCode();
+
+					Double price = null;
+					
+					try { price = Price.get(currency, child.getDevice().getCase().getId(),
+							child.getDevice().getDevice().getDisplayCategoryId(), brand.priceCategoryId()); }
+					catch (Exception exc) {
+						JLog.error("Cannot find price for " + childSku);
+						throw exc;
+					}
+					
+					builder.add(child.getProductId(), Attribute.Price, store.getId(), price);
+					
+					if (store == Store.ALL)
+						builder.add(child.getProductId(), Attribute.Weight, store.getId(), 0.1200);
+					
+//					lowestPrice = price;
+					if (price < lowestPrice)
+						lowestPrice = price;
+				}
+
+				builder.add(item.getProductId(), Attribute.Price, store.getId(), lowestPrice);
+				
+				if (store == Store.ALL)
+					builder.add(item.getProductId(), Attribute.Weight, store.getId(), 0.1200);
+			}
+		}
+		
+		builder.done();
+	}
+	
+	private void insertCatalogProductEntityText(Collection<Listing> items) throws NotActiveException, MissingDescriptionException, SQLException, Exception {
+		
+		StringBuilder sqlBuilder = new StringBuilder();
+		List<String> values = new ArrayList<>();
+		
+		AbstractSqlBuilder<String> builder = new AbstractSqlBuilder<>() {
+
+			@Override
+			protected String getInitialSql() {
+				
+				return new StringBuilder("INSERT IGNORE INTO ")
+						.append(MageDb.table("catalog_product_entity_text"))
+						.append(" (`attribute_id`, `store_id`, `entity_id`, `value`)")
+						.toString();
+			}
+
+			@Override
+			protected StringBuilder getStringBuilder() { return sqlBuilder; }
+
+			@Override
+			protected List<String> getValues() { return values; }
+
+			@Override
+			protected String addItem(Object... item) throws Exception {
+				
+				Long pid = (Long) item[0];
+				Attribute attr = (Attribute) item[1];
+				int storeId = (int) item[2];
+				String value = (String) item[3];
+
+				getStringBuilder()
+					.append(" SELECT * FROM (")
+						.append(" SELECT ")
+							.append(attr).append(" AS `attribute_id`, ")
+							.append(storeId).append(" AS `store_id`, ")
+							.append(pid).append(" as `entity_id`, ? AS `value`")
+					.append(") AS `tmp` UNION");
+				
+				return value;
+			}
+
+			@Override
+			protected void query() throws Exception {
+
+				getStringBuilder().delete(getStringBuilder().length() - 6,
+						getStringBuilder().length());
+				
+				DataQuery dq = MageDb.getDQ();
+				dq.preparedQueryString(getStringBuilder()
+						.toString(), getValues());
+				dq.close();
+			}
+			
+		};
+		
+		for (Listing item : items) {
+			
+			for (Store store : Store.values()) {
+				
+				Description desc = Description.get(item.getLineup().getBrandId(),
+					Case.collection.getByCodes("HC", "CR").getId(), store.getLanguage());
+			
+				builder.add(item.getProductId(), Attribute.Description,
+						store.getId(), desc.getDescription());
+			}
+		}
+
+		builder.done();
+	}
+	
+	private void insertCatalogProductEntityInt(Collection<Listing> items) throws Exception {
+
+		StringBuilder sqlBuilderCustomInt = new StringBuilder();
+		List<String> valuesCustomInt = new ArrayList<>();
+		
+		AbstractSqlBuilder<String> builderCustomInt = new AbstractSqlBuilder<>() {
+
+			@Override
+			protected String getInitialSql() {
+				return new StringBuilder("INSERT INTO ")
+					.append(MageDb.table("catalog_product_entity_int"))
+					.append(" (`attribute_id`, `store_id`, `entity_id`, `value`)")
+					.toString();
+			}
+
+			@Override
+			protected StringBuilder getStringBuilder() { return sqlBuilderCustomInt; }
+
+			@Override
+			protected List<String> getValues() { return valuesCustomInt; }
+
+			@Override
+			protected String addItem(Object... item) throws Exception {
+				
+				Long pid = (Long) item[0];
+				String attrCode = (String) item[1];
+				String attrValue = (String) item[2];
+				
+				getStringBuilder()
+					.append(" SELECT * FROM (")
+						.append(" SELECT")
+							.append("(SELECT `attribute_id` FROM ").append(MageDb.table("eav_attribute"))
+								.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
+								.append(" AND `entity_type_id` = 4) AS `attribute_id`")
+							.append(", 0 AS `store_id`, ")
+							.append(pid).append(" AS `entity_id`")
+							.append(", (SELECT `option_id` FROM ").append(MageDb.table("eav_attribute"))
+								.append(" LEFT JOIN ").append(MageDb.table("eav_attribute_option"))
+									.append(" USING (`attribute_id`)")
+								.append(" LEFT JOIN ").append(MageDb.table("eav_attribute_option_value"))
+									.append(" USING (`option_id`)")
+								.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
+									.append(" AND `value` = '").append(attrValue)
+							.append("') AS `value`")
+						.append(") AS `tmp` UNION");
+				
+				return null;
+			}
+
+			@Override
+			protected void query() throws Exception {
+
+				getStringBuilder().delete(getStringBuilder().length() - 6,
+						getStringBuilder().length())
+					.append(" ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
+				
+				try {
+				DataQuery dq = MageDb.getDQ();
+				dq.dataQuery(getStringBuilder().toString());
+				dq.close();}
+				catch (Exception exc) {
+					JLog.debug(getStringBuilder().toString());
+					throw exc;
+				}
+			}
+			
+		};
+		
+
+		StringBuilder sqlBuilderInt = new StringBuilder();
+		List<Integer> valuesInt = new ArrayList<>();
+		
+		AbstractSqlBuilder<Integer> builderInt = new AbstractSqlBuilder<>() {
+
+			@Override
+			protected String getInitialSql() {
+				
+				return new StringBuilder("INSERT INTO ")
+						.append(MageDb.table("catalog_product_entity_int"))
+						.append(" (`attribute_id`, `store_id`, `entity_id`, `value`)")
+						.toString();
+			}
+
+			@Override
+			protected StringBuilder getStringBuilder() { return sqlBuilderInt; }
+
+			@Override
+			protected List<Integer> getValues() { return valuesInt; }
+
+			@Override
+			protected Integer addItem(Object... item) throws Exception {
+				
+				Long pid = (Long) item[0];
+				Attribute attr = (Attribute) item[1];
+				int storeId = (int) item[2];
+				int value = Integer.parseInt(item[3].toString());
+
+				getStringBuilder()
+					.append(" SELECT * FROM (")
+						.append(" SELECT ")
+							.append(attr).append(" AS `attribute_id`, ")
+							.append(storeId).append(" AS `store_id`, ")
+							.append(pid).append(" as `entity_id`, ? AS `value`")
+					.append(") AS `tmp` UNION");
+				
+				return value;
+			}
+
+			@Override
+			protected void query() throws Exception {
+
+				getStringBuilder().delete(getStringBuilder().length() - 6,
+						getStringBuilder().length())
+					.append(" ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
+				
+				DataQuery dq = MageDb.getDQ();
+				dq.preparedQueryInt(getStringBuilder()
+						.toString(), getValues());
+				dq.close();
+			}
+			
+		};
+		
+		for (Listing item : items) {
+			
+			String designsAttribCode = "designs_" + item.getLineup().getCode().toLowerCase();
+			
+			builderInt.add(item.getProductId(), Attribute.Status, 0, 1);
+			builderInt.add(item.getProductId(), Attribute.Visibility, 0, 4);
+			builderInt.add(item.getProductId(), Attribute.QuantityAndStockStatus, 0, 1);
+			builderInt.add(item.getProductId(), Attribute.TaxClassId, 0, 2);
+			
+			for (Listing child : item.getChildren()) {
+				
+				builderInt.add(child.getProductId(), Attribute.Status, 0, 1);
+				builderInt.add(child.getProductId(), Attribute.Visibility, 0, 1);
+				builderInt.add(child.getProductId(), Attribute.QuantityAndStockStatus, 0, 1);
+				builderInt.add(child.getProductId(), Attribute.TaxClassId, 0, 2);
+				
+				builderCustomInt.add(child.getProductId(), Attribute.DummyDevice.code(), child.getDevice().getDevice().getCode());
+				builderCustomInt.add(child.getProductId(), Attribute.DummyCaseType.code(), child.getDevice().getCase().getCode());
+				builderCustomInt.add(child.getProductId(), designsAttribCode, child.getDesign().getCode());
+			}
+		}
+		
+		builderInt.done();
+		builderCustomInt.done();
+	}
+	
+	private void insertCatalogSearchFullText(Collection<Listing> items) throws Exception {
+
+		for (Store store : Store.values()) {
+			
+			if (store.getId() == 0)
+				continue;
+			
+			String tableName = "catalogsearch_fulltext_scope"
+					+ Integer.toString(store.getId());
+
+			StringBuilder sqlBuilder = new StringBuilder();
+			List<String> values = new ArrayList<>();
+			
+			AbstractSqlBuilder<String> builder = new AbstractSqlBuilder<>() {
+				
+				@Override
+				protected String getInitialSql() {
+					return new StringBuilder("INSERT INTO ")
+							.append(MageDb.table(tableName)).toString();
+				}
+
+				@Override
+				protected StringBuilder getStringBuilder() { return sqlBuilder; }
+
+				@Override
+				protected List<String> getValues() { return values; }
+
+				@Override
+				protected String addItem(Object... item) {
+					
+					Long pid = (Long) item[0];
+					Attribute attribute = (Attribute) item[1];
+					String dataIndex = (String) item[2];
+
+					String attr = Integer.toString(attribute.id());
+					if (attribute.equals(Attribute.DummyDevice)
+							|| attribute.equals(Attribute.DummyCaseType)) {
+						
+						attr = new StringBuilder("( SELECT `attribute_id` FROM ")
+								.append(MageDb.table("eav_attribute"))
+								.append(" WHERE `attribute_code` = '")
+								.append(attribute.code()).append("')") .toString();
+					}
+
+					getStringBuilder()
+						.append(" SELECT * FROM (")
+							.append(" SELECT ").append(pid).append(" as `entity_id`, ")
+							.append(attr).append(" AS `attribute_id`, ? AS `data_index`")
+						.append(") AS `tmp` UNION");
+				
+					return dataIndex;
+				}
+
+				@Override
+				protected void query() throws Exception {
+
+					getStringBuilder().delete(getStringBuilder().length() - 6,
+							getStringBuilder().length())
+						.append(" ON DUPLICATE KEY UPDATE `data_index` = VALUES(`data_index`)");
+					
+					DataQuery dq = MageDb.getDQ();
+					dq.preparedQueryString(getStringBuilder()
+							.toString(), getValues());
+					dq.close();
+				}
+			};
+			
+			for (Listing item : items) {
+
+				Lineup lineup = item.getLineup();
+				Brand brand = Brand.collection.getById(lineup.getBrandId());
+
+				
+				Collection<String> lineupTitles = null;
+				try { lineupTitles = lineup.getTitles(store.getLanguage()); }
+				catch (Exception exc) {
+					
+					JLog.error("No " + store.getLanguage() + " lineup title found for " + lineup.toString()
+							+ System.lineSeparator() + "Using default language.");
+					
+					lineupTitles = lineup.getTitles(Language.DEFAULT);
+				}
+				
+				String title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
+						lineupTitles, null, null, null);
+				
+				Description desc = Description.get(item.getLineup().getBrandId(),
+					Case.collection.getByCodes("HC", "CR").getId(), store.getLanguage());
+				
+				StringBuilder names = new StringBuilder(title);
+				StringBuilder descriptions = new StringBuilder(desc.getDescription());
+				StringBuilder status = new StringBuilder("Enabled");
+				StringBuilder taxClassId = new StringBuilder("Taxable Goods");
+				StringBuilder devices = new StringBuilder();
+				StringBuilder caseTypes = new StringBuilder();
+				
+				for (Listing child : item.getChildren()) {
+					
+					Design design = child.getDesign();
+					DeviceCase deviceCase = child.getDevice();
+					Case caseType = deviceCase.getCase();
+					Device device = deviceCase.getDevice();
+
+					String childSku = deviceCase.getCode() + "-"
+							+ lineup.getCode() + "-"  + design.getCode();
+					
+					title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
+							lineupTitles, null, null, null);
+					
+					names.append(" | ").append(title);
+					descriptions.append(" | ").append(childSku);
+					status.append(" | ").append("Enabled");
+					taxClassId.append(" | ").append("Taxable Goods");
+					devices.append(" | ").append(device.getName());
+					caseTypes.append(" | ").append(caseType.getName());
+					
+				}
+			
+				builder.add(item.getProductId(), Attribute.Name, names.toString());
+				builder.add(item.getProductId(), Attribute.Sku, lineup.getCode());
+				builder.add(item.getProductId(), Attribute.Description, descriptions.toString());
+				builder.add(item.getProductId(), Attribute.Status, status.toString());
+				builder.add(item.getProductId(), Attribute.TaxClassId, taxClassId.toString());
+				builder.add(item.getProductId(), Attribute.DummyDevice, devices.toString());
+				builder.add(item.getProductId(), Attribute.DummyCaseType, caseTypes.toString());
+			}
+
+			builder.done();
+		}
+	}
+
+}

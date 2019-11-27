@@ -10,6 +10,10 @@ public class MultipleErrorsException extends Exception {
 	public MultipleErrorsException(Collection<Throwable> errors) {
 		throwables = errors;
 		for (Throwable t : throwables) {
+			if (t instanceof NullPointerException) {
+				t.printStackTrace();
+				continue;
+			}
 			addSuppressed(t);
 		}
 	}

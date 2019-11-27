@@ -3,14 +3,16 @@ package GoApp.ListingCore.Entities.Mage;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Map.Entry;
 
 import com.jcraft.jsch.JSchException;
 
 import DataQuery.DataQuery;
 import GoApp.MageDb;
+import GoApp.ListingCore.Entities.Case;
 import GoApp.ListingCore.Entities.Design;
+import GoApp.ListingCore.Entities.Device;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Model.Language;
 import GoApp.ListingCore.Model.Store;
@@ -18,29 +20,45 @@ import JLog2.JLog;
 
 public class DesignAttributeOption {
 	
-	public static Long create(Long attributeId, Lineup lineup, Design design, int sortOrder) throws Exception {
+	public static void create(String attributeCode, Lineup lineup, Design design, int sortOrder) throws Exception {
 		
-		Long optionId = _getOptionId(attributeId, design);
+		Long optionId = _getOptionId(attributeCode, design);
 		
 		if (optionId <= 0L) {
 
 			JLog.fine("Creating option for attribute: " + lineup.getCode() + "-" + design.getCode());
-			optionId = _createOption(attributeId, sortOrder);
-			
-			JLog.fine("Setting option for " + lineup.getCode() + "-" + design.getCode());
-			_setOptionValue(optionId, design);
-			_setSwatchImage(optionId, lineup, design);
+			optionId = _createOption(attributeCode, sortOrder);
 		}
-		
-		return optionId;
+
+		JLog.fine("Setting option for " + lineup.getCode() + "-" + design.getCode());
+		_setOptionValue(optionId, design);
+		_setSwatchImage(optionId, lineup, design);
 	}
 	
-	private static void _setSwatchImage(Long optionId, Lineup lineup, Design design) throws SQLException, JSchException {
+	private static void _setSwatchImage(Long optionId, Lineup lineup, Design design) throws Exception {
 		
-		String url = "/" + lineup.getCode() + "/" + design.getCode() + "/HC-CR-IPH11-1.jpg";
-		String sql = "INSERT IGNORE INTO " + MageDb.table("eav_attribute_option_swatch")
-				+ " (`option_id`, `store_id`, `type`, `value`) VALUES"
-				+ " (" + optionId + ", 0, 1, '" + url + "')";
+		Case defaultImageCaseType = Case.collection.getByCodes("HC", "CR");
+		Device defaultImageDevice = Device.collection.getByCode("IPH11");
+		
+		if (!design.getAvailableProducts()
+				.containsKey(defaultImageCaseType.getId())) {
+			defaultImageCaseType = Case.collection.getById(
+					design.getAvailableProducts().entrySet()
+					.iterator().next().getKey());
+		}
+		
+		String url = "/" + lineup.getCode() + "/" + design.getCode() + "/"
+				+ defaultImageCaseType.getTypeCode() + "-" + defaultImageCaseType.getColorCode()
+				+ "-" + defaultImageDevice.getCode() + "-1.jpg";
+		
+		String sql = "INSERT INTO " + MageDb.table("eav_attribute_option_swatch")
+				+ " (`option_id`, `store_id`, `type`, `value`)"
+				+ " SELECT * FROM ("
+					+ " SELECT " + optionId + " AS `option_id`, 0 AS `store_id`, 1 AS `type`, '" + url + "' AS `url`"
+				+ ") AS `tmp` WHERE NOT EXISTS ("
+					+ " SELECT * FROM " + MageDb.table("eav_attribute_option_swatch")
+					+ " WHERE `option_id` = " + optionId
+				+ ")";
 
 		DataQuery dq = MageDb.getDQ();
 		dq.dataQuery(sql);
@@ -51,30 +69,59 @@ public class DesignAttributeOption {
 		
 		List<String> values = new ArrayList<>();
 
-		String sql = "INSERT IGNORE INTO " + MageDb.table("eav_attribute_option_value")
-					+ " (`option_id`, `store_id`, value)"
-				+ " VALUES (" + optionId + ", 0, ?)";
+		String sql = "INSERT INTO " + MageDb.table("eav_attribute_option_value")
+					+ " (`option_id`, `store_id`, `value`) ";
 		
-		values.add(design.getCode());
+		design.loadTitles();
+		HashMap<Language, Collection<String>> titles = design.getTitles();
 
-		for (Entry<Language, Collection<String>> entry : design.getTitles().entrySet()) {
+		for (Store store : Store.values()) {
 			
-			Store store = Store.getByLanguage(entry.getKey());
-			sql = sql + ", (" + optionId + ", " + store.getId() + ", ?)";
-			values.add(entry.getValue().iterator().next());
+			sql = sql + " SELECT * FROM ("
+							+ "SELECT " + optionId + " AS `option_id`, "
+								+ store.getId() + " AS `store_id`, ? AS `value`"
+						+ ") AS `tmp` WHERE NOT EXISTS ("
+							+ " SELECT * FROM " + MageDb.table("eav_attribute_option_value")
+							+ " WHERE `option_id` = " + optionId
+								+ " AND `store_id` = " + store.getId()
+						+ ") UNION";
+			
+			
+			if (store.getId() == 0)
+				values.add(design.getCode());
+			
+			else {
+				
+				String title = null;
+				if (titles.containsKey(store.getLanguage())
+						&& titles.get(store.getLanguage()).size() > 0)
+					title = titles.get(store.getLanguage()).iterator().next();
+				else if (titles.containsKey(Language.DEFAULT)
+						&& titles.get(Language.DEFAULT).size() > 0)
+					title = titles.get(Language.DEFAULT).iterator().next();
+				else
+					throw new Exception("No title found for " + design);
+				
+				values.add(title);
+			}
 		}
 		
 
+		sql = sql.substring(0, sql.length() - 6);
+		JLog.debug(sql);
 		DataQuery dq = MageDb.getDQ();
 		dq.dataQuery(sql, values);
 		dq.close();
 	}
 	
-	private static Long _createOption(Long attributeId, int sortOrder) throws SQLException, JSchException {
+	private static Long _createOption(String attributeCode, int sortOrder) throws SQLException, JSchException {
+
+		String attributeIdSql = "(SELECT `attribute_id` FROM " + MageDb.table("eav_attribute")
+			+ " WHERE `attribute_code` = '" + attributeCode + "')";
 
 		String sql = "INSERT INTO " + MageDb.table("eav_attribute_option")
 					+ " (`option_id`, `attribute_id`, `sort_order`)"
-				+ " VALUES(NULL, " + attributeId + ", " + sortOrder + ")";
+				+ " VALUES(NULL, " + attributeIdSql + ", " + sortOrder + ")";
 
 		DataQuery dq = MageDb.getDQ();
 		Collection<Long> generatedKeys = dq.dataQuery(sql, true);
@@ -83,12 +130,15 @@ public class DesignAttributeOption {
 		return generatedKeys.iterator().next();
 	}
 	
-	private static Long _getOptionId(Long attributeId, Design design) throws SQLException, JSchException {
+	private static Long _getOptionId(String attributeCode, Design design) throws SQLException, JSchException {
 
+		String attributeIdSql = "(SELECT `attribute_id` FROM " + MageDb.table("eav_attribute")
+			+ " WHERE `attribute_code` = '" + attributeCode + "')";
+		
 		String sql = "SELECT `option_id`"
 				+ " FROM " + MageDb.table("eav_attribute_option")
 				+ " LEFT JOIN " + MageDb.table("eav_attribute_option_value") + " USING (`option_id`)"
-				+ " WHERE `attribute_id` = " + attributeId
+				+ " WHERE `attribute_id` = " + attributeIdSql
 					+ " AND `store_id` = 0"
 					+ " AND `value` = '" + design.getCode() +"'";
 		

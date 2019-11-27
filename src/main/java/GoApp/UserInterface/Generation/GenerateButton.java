@@ -1,6 +1,5 @@
 package GoApp.UserInterface.Generation;
 
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import GoApp.Nodes;
 import GoApp.ListingCore.MultipleErrorsException;
@@ -8,7 +7,6 @@ import GoApp.ListingCore.ProgressListener;
 import GoApp.ListingCore.Generation.Generation;
 import GoApp.UserInterface.ErrorPopup;
 import GoApp.UserInterface.MainTabs;
-import GoApp.Writer.ListingCSVWriter;
 import JLog2.IJLog;
 import JLog2.JLog;
 import javafx.application.Platform;
@@ -20,8 +18,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ProgressBar;
 
 public class GenerateButton extends Button implements EventHandler<ActionEvent>, ProgressListener, IJLog {
-
-	ListingCSVWriter listingWriter = null;
 	
 	public GenerateButton() {
 
@@ -60,11 +56,6 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 		}
 		
 		ArrayList<Throwable> errors = Generation.getErrors();
-		errors.addAll(listingWriter.getErrors());
-		try { listingWriter.dispose(); }
-		catch (Exception exc) {
-			ErrorPopup.show(exc);
-		}
 		
 		if (errors.size() > 1) {
 			JLog.error("Generation completed with errors");
@@ -72,6 +63,12 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 		}
 		
 		else if (errors.size() == 1) {
+			
+			for (Throwable error : errors) {
+				error.printStackTrace();
+			}
+			
+			
 			JLog.error("Generation completed with errors");
 			ErrorPopup.show(errors.get(0));
 		}
@@ -94,19 +91,20 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 	public void handle(ActionEvent event) {
 		
 		setControlsDisabled(true);
+		Generation.generate(this);
 		
-		try {
-			
-			listingWriter = new ListingCSVWriter(
-				Paths.get(GoApp.Setup.getPath().toString(), "output.csv"));
-			Generation.generate(this, listingWriter);
-		}
-		catch (Exception exc) {
-			
-			Generation.stopAndReset();
-			ErrorPopup.show(exc);
-			setControlsDisabled(false);
-		}
+//		try {
+//			
+//			listingWriter = new ListingCSVWriter(
+//				Paths.get(GoApp.Setup.getPath().toString(), "output.csv"));
+//			Generation.generate(this, listingWriter);
+//		}
+//		catch (Exception exc) {
+//			
+//			Generation.stopAndReset();
+//			ErrorPopup.show(exc);
+//			setControlsDisabled(false);
+//		}
 	}
 
 	public static void setControlsDisabled(boolean e) {

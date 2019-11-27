@@ -2,29 +2,36 @@ package GoApp.ListingCore.Model;
 
 public enum Store {
 
-	UK(1, Language.EN_UK), DE(2, Language.DE), IT(3, Language.IT),
-	US(4, Language.EN_US), FR(5, Language.FR), JP(6, Language.JA);
+	ALL(0, Locale.UK),
+	UK(1, Locale.UK), DE(2, Locale.DE), IT(3, Locale.IT),
+	US(4, Locale.US), FR(5, Locale.FR), JP(6, Locale.JP);
 
 	int id;
-	Language language;
-	Store(int i, Language lang) {
+	Locale locale;
+	Store(int i, Locale l) {
 		id = i;
-		language = lang;
+		locale = l;
 	}
 	
 	public int getId() {
 		return id;
 	}
 	
+	public Locale getLocale() {
+		return locale;
+	}
+	
 	public Language getLanguage() {
-		return language;
+		return getLocale().getLanguage();
 	}
 	
 	public static Store getByLanguage(Language lang) throws Exception {
+		
 		for (Store store : Store.values()) {
 			if (store.getLanguage() == lang)
 				return store;
 		}
+		
 		throw new Exception("Store with language - " + lang.name() + " - does not exist");
 	}
 }

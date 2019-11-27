@@ -30,18 +30,23 @@ public class ErrorPopup {
 		
 		alert.setTitle("An error occurred");
 		alert.setHeaderText("An error occured");
-		alert.setContentText(thr.getMessage());
 		
-		// Create expandable Exception.
-		StringWriter sw = new StringWriter();
-		PrintWriter pw = new PrintWriter(sw);
+		String exceptionText = "NULL";
 		
-		thr.printStackTrace(pw);
-		String exceptionText = sw.toString();
+		if (thr != null && thr.getMessage() != null) {
+			alert.setContentText(thr.getMessage());
 		
-		pw.close();
-		try { sw.close(); }
-		catch (Exception e) { JLog.printStackTrace(e); }
+			// Create expandable Exception.
+			StringWriter sw = new StringWriter();
+			PrintWriter pw = new PrintWriter(sw);
+			
+			thr.printStackTrace(pw);
+			exceptionText = sw.toString();
+			
+			pw.close();
+			try { sw.close(); }
+			catch (Exception e) { JLog.printStackTrace(e); }
+		}
 
 		TextArea textArea = new TextArea(exceptionText);
 		textArea.setEditable(false);

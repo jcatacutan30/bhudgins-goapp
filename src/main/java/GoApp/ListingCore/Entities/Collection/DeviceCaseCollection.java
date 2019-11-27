@@ -16,6 +16,10 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 		if (cache.containsKey(id))
 			return cache.get(id);
 		
+		getAll();
+		if (cache.containsKey(id))
+			return cache.get(id);
+		
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("GroupingID = " + id);
 		

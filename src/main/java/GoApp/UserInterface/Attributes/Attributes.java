@@ -18,6 +18,7 @@ public class Attributes extends Tab {
 		
 		HBox devices = new DeviceBox();
 		HBox caseTypes = new CaseTypeBox();
+//		HBox categories = new CategoriesBox();
 		
 		VBox.setMargin(devices, new Insets(0, 0, 15, 0));
 

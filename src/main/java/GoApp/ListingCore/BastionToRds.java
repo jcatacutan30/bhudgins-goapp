@@ -61,7 +61,7 @@ public class BastionToRds {
 	        JLog.fine("Establishing Connection...");
 	        session.connect();
 
-	        String rhost = "10.0.57.143";
+	        String rhost = "mm1ml3y7ru477jw.cfbhckzwnoci.us-west-2.rds.amazonaws.com";
 	        int rport = 3306;
 	        
 	        JLog.fine("Setting Port Forwarding...");

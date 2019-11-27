@@ -77,10 +77,13 @@ public class Progress {
 		return total;
 	}
 	
-	public synchronized void increment(int inc) throws Exception {
+	public synchronized void increment(int inc) {
+		
 		synchronized (progressLock) {
+			
 			if ((inc + progress) > total)
-				throw new Exception("Progress is greater than Total Progress");
+				return;
+			
 			progress += inc;
 			movement();
 			
@@ -91,7 +94,7 @@ public class Progress {
 		JLog.fine("Progress: " + getReadablePercentage());
 	}
 	
-	public synchronized void increment() throws Exception {
+	public synchronized void increment()  {
 		increment(1);
 	}
 	

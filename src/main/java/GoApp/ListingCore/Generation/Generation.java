@@ -1,22 +1,12 @@
 package GoApp.ListingCore.Generation;
 
-import java.io.FileWriter;
-import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map.Entry;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-import com.google.gson.Gson;
-
 import GoApp.Nodes;
-import GoApp.Setup;
 import GoApp.ListingCore.Progress;
 import GoApp.ListingCore.ProgressListener;
 import GoApp.ListingCore.Entities.Brand;
@@ -26,73 +16,26 @@ import GoApp.ListingCore.Entities.Device;
 import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Model.Listing;
-import GoApp.UserInterface.ErrorPopup;
+import GoApp.UserInterface.GoApp;
 import GoApp.UserInterface.Generation.DeviceListView;
 import GoApp.UserInterface.Generation.LineupListView;
-import GoApp.Writer.ListingCSVHeader;
 import JLog2.JLog;
+import QueueProcess.ICallback;
 
 public class Generation {
 	
 	private static Progress progress;
-	private static ListingListener listingListener;
     private static ExecutorService executor;
     private static Future<Object> genFuture;
     private static ArrayList<Throwable> errors;
     
-    private static HashMap<String, HashMap<Integer, String>> skuImages = new HashMap<>();
+    private static ListingVariationFacilitator livafac;
+    private static CatalogProductFacilitator caprofac;
+    private static ListingDataFacilitator lidafac;
+    private static ImageGalleryFacilitator imgafac;
+    
 
-	public static void generate(ProgressListener pl, ListingListener ll) {
-		
-		listingListener = new ListingListener() {
-
-			@Override
-			public void listingGenerated(Listing listing) {
-				
-				// Get Images and pass to original ListingListener
-				
-				String sku = (String) listing.getProperty(ListingCSVHeader.Sku.label);
-				
-				@SuppressWarnings("unchecked")
-				HashMap<Integer, String> parentImages = (HashMap<Integer, String>)
-						listing.getProperty(ListingCSVHeader.CustomImagesHashMap.label);
-				listing.setProperty(ListingCSVHeader.CustomImagesHashMap.label, "");
-				
-				if (!skuImages.containsKey(sku))
-					skuImages.put(sku, new HashMap<>());
-				
-				for (Entry<Integer, String> entry : parentImages.entrySet())
-					skuImages.get(sku).put(entry.getKey(), entry.getValue());
-				
-				
-				Collection<Listing> children = new ArrayList<>();
-				try { children = listing.getChildren(); }
-				catch (Exception exc) {
-					JLog.printStackTrace(exc);
-					ErrorPopup.show(exc);
-				}
-				
-				for (Listing childListing : children) {
-
-					sku = (String) childListing.getProperty(ListingCSVHeader.Sku.label);
-					
-					@SuppressWarnings("unchecked")
-					HashMap<Integer, String> childImages = (HashMap<Integer, String>)
-							childListing.getProperty(ListingCSVHeader.CustomImagesHashMap.label);
-
-					
-					if (!skuImages.containsKey(sku))
-						skuImages.put(sku, new HashMap<>());
-					
-					for (Entry<Integer, String> entry : childImages.entrySet())
-						skuImages.get(sku).put(entry.getKey(), entry.getValue());
-				}
-			
-				
-				ll.listingGenerated(listing);
-			}
-			
-		};
+	public static void generate(ProgressListener pl) {
 		
 		progress = new Progress(pl);
 		progress.addListener(new ProgressListener() {
@@ -102,10 +45,6 @@ public class Generation {
 
 			@Override
 			public void done() {
-				
-				try { writeImageJson(); }
-				catch (Exception exc) { JLog.printStackTrace(exc); }
-				
 				Generation.clean();
 			}
 			
@@ -114,18 +53,6 @@ public class Generation {
 		stopAndReset();
 		startGeneration();
 	}
-	
-	public static void writeImageJson() throws IOException {
-		
-		Path outputPath = Paths.get(Setup.getPath().toString(), "output.imgs");
-		FileWriter writer = new FileWriter(outputPath.toString());
-		
-		Gson gson = new Gson();
-		gson.toJson(skuImages, writer);
-		
-		writer.close();
-	}
-	
 	public static void clean() {
 		
 		Brand.collection.clearCache();
@@ -148,15 +75,6 @@ public class Generation {
 		return errors;
 	}
 	
-	public static synchronized ExecutorService getExecutor() {
-		
-		if (executor != null && !executor.isShutdown())
-			return executor;
-		
-		executor = Executors.newWorkStealingPool();
-		return executor;
-	}
-	
 	public static void stopAndReset() {
 		
 		if (genFuture != null) {
@@ -165,13 +83,13 @@ public class Generation {
 			genFuture = null;
 		}
 		
-		if (executor != null) {
-			while (!executor.isShutdown())
-				executor.shutdownNow();
-			executor = null;
-		}
+//		if (executor != null) {
+//			while (!executor.isShutdown())
+//				executor.shutdownNow();
+//			executor = null;
+//		}
 
-		executor = getExecutor();
+		executor = GoApp.getExecutor();
 		
 		if (errors != null)
 			errors.clear();
@@ -182,8 +100,6 @@ public class Generation {
 	}
 	
 	private static void startGeneration() {
-		
-//		progress.incrementTotal();
 		
 		genFuture = executor.submit(new Callable<Object>() {
 			
@@ -203,42 +119,161 @@ public class Generation {
 			}
 			
 			protected void contained() throws Exception {
+
+				createListingVariationFacilitator();
+				createCatalogProductFacilitator();
+				createListingDataFacilitator();
+				createImageGalleryFacilitator();
 				
-				JLog.debug("Fetching listings data");
-				
-				progress.incrementTotal();
-				ListingDataFacilitator.setProgressObject(progress);
-				ListingDataFacilitator.setErrorCollection(errors);
-				ListingDataFacilitator.setListingListener(listingListener);
-				ListingDataFacilitator.setCallback(new Runnable() {
-					public void run() {
-						try { progress.increment(); }
-						catch (Exception exc) { errors.add(exc); }
-						JLog.fine("Generation Completed!");
-					}
-				});
-				
-				LineupListView llv = (LineupListView) Nodes.getByClass(LineupListView.class);
-				Collection<Lineup> lineups = llv.getSelectionModel().getSelectedItems();
-				
-				DeviceListView dlv = (DeviceListView) Nodes.getByClass(DeviceListView.class);
-				Collection<DeviceCase> devices = dlv.getSelectionModel().getSelectedItems();
-				
-				for (Lineup lineup : lineups) {
-					
-					Listing listing = new Listing(lineup.getId());
-					JLog.debug("Added to Generation Queue: " + lineup.toString());
-					
-					for (DeviceCase device : devices)
-						listing.addDevice(device.getId());
-						
-					ListingDataFacilitator.addToQueue(listing);
-				}
-				
-				JLog.debug("Listings data ok");
-				progress.increment();
+				process();
 			}
 		});
+	}
+	
+	private static void itemDone(Listing item) {
+		
+		JLog.info(item.getLineup() + " - Generation completed");
+		item.dispose();
+		progress.increment();
+	}
+	
+	private static void createImageGalleryFacilitator() {
+		
+		if (imgafac != null)
+			return;
+		
+		ICallback callback = new ICallback() {
+			@Override
+			public void done(Collection<Throwable> errs) {
+				
+				if (errs != null && errs.size() > 0)
+					errors.addAll(errs);
+			}
+		};
+		
+		AbstractCallback<Listing> individualCallback = new AbstractCallback<>() {
+			@Override
+			public void call(Collection<Listing> items) {
+				for (Listing item : items) {
+					progress.increment();
+					itemDone(item);
+				}
+			}
+		};
+		
+		imgafac = new ImageGalleryFacilitator(
+				GoApp.getExecutor(), callback, individualCallback);
+	}
+	
+	private static void createListingDataFacilitator() {
+		
+		if (lidafac != null)
+			return;
+		
+		ICallback callback = new ICallback() {
+			@Override
+			public void done(Collection<Throwable> errs) {
+				
+				if (errs != null && errs.size() > 0)
+					errors.addAll(errs);
+			}
+		};
+		
+		AbstractCallback<Listing> individualCallback = new AbstractCallback<>() {
+			@Override
+			public void call(Collection<Listing> items) {
+				for (Listing item : items) {
+					imgafac.addToQueue(item);
+					progress.increment();
+					JLog.info(item.getLineup() + " - Queued  to catalog image setting");
+				}
+			}
+		};
+		
+		lidafac = new ListingDataFacilitator(
+				GoApp.getExecutor(), callback, individualCallback);
+	}
+	
+	private static void createListingVariationFacilitator() {
+		
+		if (livafac != null)
+			return;
+		
+		ICallback callback = new ICallback() {
+			@Override
+			public void done(Collection<Throwable> errs) {
+				
+				if (errs != null && errs.size() > 0)
+					errors.addAll(errs);
+			}
+		};
+		
+		AbstractCallback<Listing> individualCallback = new AbstractCallback<>() {
+			@Override
+			public void call(Collection<Listing> items) {
+				
+				for (Listing item : items) {
+					caprofac.addToQueue(item);
+					JLog.info(item.getLineup() + " Queued  to catalog product creation");
+					progress.increment();
+				}
+			}
+		};
+		
+		livafac = new ListingVariationFacilitator(
+				GoApp.getExecutor(), callback,
+				individualCallback);
+	}
+	
+	private static void createCatalogProductFacilitator() {
+		
+		if (caprofac != null)
+			return;
+		
+		ICallback callback = new ICallback() {
+			@Override
+			public void done(Collection<Throwable> errs) {
+				
+				if (errs != null && errs.size() > 0)
+					errors.addAll(errs);
+			}
+		};
+		
+		AbstractCallback<Listing> individualCallback = new AbstractCallback<>() {
+			@Override
+			public void call(Collection<Listing> items) {
+				
+				for (Listing item : items) {
+					lidafac.addToQueue(item);
+					progress.increment();
+					JLog.info(item.getLineup() + " - Queued to data setting");
+				}
+			}
+		};
+		
+		caprofac = new CatalogProductFacilitator(
+				GoApp.getExecutor(), callback, individualCallback);
+	}
+	
+	private static void process() throws Exception {
+		
+		LineupListView llv = (LineupListView) Nodes.getByClass(LineupListView.class);
+		Collection<Lineup> lineups = llv.getSelectionModel().getSelectedItems();
+		
+		DeviceListView dlv = (DeviceListView) Nodes.getByClass(DeviceListView.class);
+		Collection<DeviceCase> devices = dlv.getSelectionModel().getSelectedItems();
+		
+		for (Lineup lineup : lineups) {
+			
+			Listing listing = new Listing(lineup.getId());
+			
+			for (DeviceCase device : devices)
+				listing.addDevice(device.getId());
+				
+			livafac.addToQueue(listing);
+			progress.incrementTotal(listing.progress.total.intValue());
+			JLog.info(lineup.toString() + " - Added to generation queue");
+		}
 	}
 	
 }

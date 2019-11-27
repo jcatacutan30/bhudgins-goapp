@@ -34,6 +34,7 @@ public class Lineup extends AbstractEntity implements Titled {
 	@Override
 	public void dispose() {
 		brandId = null;
+		clearTitles();
 	}
 
 	@Override

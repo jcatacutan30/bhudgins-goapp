@@ -29,7 +29,8 @@ public class GoApp extends Application {
 		if (executor != null && !executor.isShutdown())
 			return executor;
 		
-		executor = Executors.newWorkStealingPool();
+		// executor = Executors.newWorkStealingPool();
+		executor = Executors.newCachedThreadPool();
 		return executor;
 	}
 	
@@ -46,6 +47,7 @@ public class GoApp extends Application {
 		Path logFile = Paths.get(Setup.getPath().toString(), "logs", dtf.format(now), "log.log");
 		JLog.setLogFile(logFile);
 		JLog.setLevel(Level.FINE);
+//		JLog.enableLogTrace(true);
 		
 		onUiLoad.add(new Runnable() {
 			public void run() {

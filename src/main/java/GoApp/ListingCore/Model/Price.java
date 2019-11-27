@@ -12,15 +12,24 @@ public class Price {
 	
 	private static HashMap<Currency, HashMap<Long, HashMap<Long, HashMap<Long, Double>>>> cache;
 
-	private static Boolean loadAllCurrencies = false;
+	private static Boolean loadAllCurrencies = true;
 	public static void setLoadAllCurrencies(Boolean loadAll) {
-		loadAllCurrencies = loadAll;
+//		loadAllCurrencies = loadAll;
 	}
 	
 	public static Double get(Currency currency, Long caseId, Long deviceDisplayId, Long priceCategoryId) throws Exception {
 		
-		if (cache == null)
+		try {
+			
+			return cache.get(currency)
+					.get(caseId)
+					.get(deviceDisplayId)
+					.get(priceCategoryId);
+			
+		} catch (NullPointerException exc) {
+
 			cacheAll();
+		}
 		
 		try {
 			
@@ -45,8 +54,8 @@ public class Price {
 				Configuration.getString("database.local.user"), Configuration.getString("database.local.password"));
 		
 		String sql = "SELECT `CurrencyID`, `ProductColorID`, `UnitDisplayCategoryID`, `PriceCategoryID`, `Price` FROM `cfxb2b_db`.`prices_v2`"
-				+ " WHERE ChannelID IN (SELECT ChannelID FROM `cfxb2b_db`.`channels` WHERE AccountID = 1 AND `Status` = 1)"
-				+ (loadAllCurrencies ? "" : " AND CurrencyID = 1") + " AND IsCoupleCase = 0 AND IsSpecialPrint = 0 AND IsEOL = 0"
+				+ " WHERE IsCoupleCase = 0 AND IsSpecialPrint = 0 AND IsEOL = 0"
+				+ (loadAllCurrencies ? "" : " AND CurrencyID = 1")
 				+ " GROUP BY PriceCategoryID, UnitDisplayCategoryID, ProductColorID, CurrencyID";
 		
 		dq.query(sql);

@@ -1,14 +1,14 @@
 include ':JLog2'
-project(':JLog2').projectDir = new File("..\\jlog2-java-helper-goapp")
+project(':JLog2').projectDir = new File("..\\JLog2")
 
 include ':DataQuery'
-project(':DataQuery').projectDir = new File("..\\dataquery-java-helper-goapp")
+project(':DataQuery').projectDir = new File("..\\DataQuery")
 
 include ':Insistor'
-project(':Insistor').projectDir = new File("..\\insistor-java-helper")
+project(':Insistor').projectDir = new File("..\\Insistor")
 
 include ':QueueProcess'
-project(':QueueProcess').projectDir = new File("..\\queueprocess-java-helper-goapp")
+project(':QueueProcess').projectDir = new File("..\\QueueProcess")
 
 
 rootProject.name = 'GoApp'
