@@ -11,7 +11,7 @@ public class Device extends AbstractEntity {
 	Collection<String> compatibility;
 	Long displayCategoryId;
 
-	public Device(long deviceId, String code, String name, String compatibility, Long displayCategoryId) {
+	public Device(long deviceId, String code, String name,String compatibility, Long displayCategoryId) {
 		
 		super(deviceId, code, name);
 		

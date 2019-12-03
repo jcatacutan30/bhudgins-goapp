@@ -39,7 +39,8 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 	protected String getSql(Collection<String> wheres) {
 		
 		String query = "SELECT *"
-			+ " FROM `cfxb2b_db`.`units`"
+			+ " FROM `cfxb2b_db`.`units` AS `unt`"
+			+ " LEFT JOIN `cfxb2b_db`.`unit_brand` AS `untBrn` USING (`UnitBrandID`)"
 			+ " WHERE `UnitTypeID` IN (1, 2, 3, 4, 9)";
 	
 		if (wheres != null && wheres.size() > 0) {
@@ -53,10 +54,16 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 	@Override
 	protected Device objectify(DataQuery dq) throws Exception {
 		
+		String name = dq.getString("unt.Description");
+		String brand = dq.getString("untBrn.Description");
+		
+		if (!name.contains(brand))
+			name = brand + " " + name;
+		
 		return new Device(
 				dq.getLong("UnitID"),
 				dq.getString("UnitLabel"),
-				dq.getString("Description"),
+				name,
 				dq.getString("Compatibility"),
 				dq.getLong("UnitDisplayCategoryID")
 			);

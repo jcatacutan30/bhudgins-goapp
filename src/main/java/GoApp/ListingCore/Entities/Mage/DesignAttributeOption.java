@@ -24,8 +24,7 @@ public class DesignAttributeOption {
 		
 		Long optionId = _getOptionId(attributeCode, design);
 		
-		if (optionId <= 0L) {
-
+		if (optionId == 0L) {
 			JLog.fine("Creating option for attribute: " + lineup.getCode() + "-" + design.getCode());
 			optionId = _createOption(attributeCode, sortOrder);
 		}
@@ -146,7 +145,7 @@ public class DesignAttributeOption {
 		dq.query(sql);
 		
 		Long optionId = 0L;
-		while (dq.next())
+		while (dq.next() && optionId == 0L)
 			optionId = dq.getLong("option_id");
 		
 		dq.close();

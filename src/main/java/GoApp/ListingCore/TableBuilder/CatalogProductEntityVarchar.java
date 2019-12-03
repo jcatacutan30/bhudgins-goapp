@@ -10,7 +10,7 @@ import JLog2.JLog;
 
 public class CatalogProductEntityVarchar {
 	
-	private static Object builderLock = new Object();
+	private static final Object builderLock = new Object();
 			
 	private static StringBuilder sqlBuilder = new StringBuilder();
 	private static List<String> values = new ArrayList<>();
@@ -21,7 +21,7 @@ public class CatalogProductEntityVarchar {
 		protected String getInitialSql() {
 			return new StringBuilder("INSERT INTO ")
 				.append(MageDb.table("catalog_product_entity_varchar"))
-				.append(" (`attribute_id`, `store_id`, `entity_id`, `value`)")
+				.append(" (`attribute_id`, `store_id`, `entity_id`, `value`) VALUES")
 				.toString();
 		}
 
@@ -40,18 +40,11 @@ public class CatalogProductEntityVarchar {
 			String value = (String) item[3];
 
 			getStringBuilder()
-				.append(" SELECT * FROM (")
-					.append("SELECT ")
-						.append(attr.id()).append(" AS `attribute_id`, ")
-						.append(storeId).append(" AS `store_id`, ")
-						.append(pid).append(" AS `entity_id`, ?")
-						.append(" AS `value`")
-				.append(") AS `tmp` WHERE NOT EXISTS (")
-						.append("SELECT * FROM ").append(MageDb.table("catalog_product_entity_varchar"))
-						.append(" WHERE `attribute_id` = ").append(attr.id())
-						.append(" AND `entity_id` = ").append(pid)
-						.append(" AND `store_id` = ").append(storeId)
-				.append(") UNION");
+				.append(" (")
+					.append(attr.id()).append(", ")
+					.append(storeId).append(", ")
+					.append(pid).append(", ?")
+				.append("),");
 			
 			return value;
 		}
@@ -59,7 +52,7 @@ public class CatalogProductEntityVarchar {
 		@Override
 		protected void query() throws Exception {
 			
-			getStringBuilder().delete(getStringBuilder().length() - 6,
+			getStringBuilder().delete(getStringBuilder().length() - 1,
 					getStringBuilder().length())
 				.append(" ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
 			
@@ -76,7 +69,7 @@ public class CatalogProductEntityVarchar {
 		
 	};
 	
-	public static void add(Long productId, Attribute attribute, 
+	public static synchronized void add(Long productId, Attribute attribute, 
 			int storeId, String value) throws Exception {
 			
 		synchronized(builderLock) {
@@ -85,7 +78,7 @@ public class CatalogProductEntityVarchar {
 		}
 	}
 	
-	public static void flush() throws Exception {
+	public static synchronized void flush() throws Exception {
 		
 		synchronized(builderLock) {
 			builder.done();

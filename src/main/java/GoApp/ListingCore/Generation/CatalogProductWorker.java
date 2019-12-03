@@ -184,7 +184,7 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			protected String getInitialSql() {
 				return new StringBuilder("INSERT IGNORE INTO ")
 						.append(MageDb.table("catalog_category_product"))
-						.append(" (`category_id`, `product_id`)")
+						.append(" (`category_id`, `product_id`) VALUES")
 						.toString();
 			}
 
@@ -198,11 +198,9 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			protected String addItem(Object... item) throws Exception {
 				
 				getStringBuilder()
-					.append(" SELECT * FROM (")
-						.append("SELECT ")
-							.append(item[0]).append(" AS `category_id`, ")
-							.append(item[1]).append(" AS `product_id`")
-					.append(") AS `tmp` UNION");
+					.append(" (")
+						.append(item[0]).append(", ")
+						.append(item[1]).append("),");
 				
 				return null;
 			}
@@ -210,7 +208,7 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			@Override
 			protected void query() throws Exception {
 
-				getStringBuilder().delete(getStringBuilder().length() - 6,
+				getStringBuilder().delete(getStringBuilder().length() - 1,
 						getStringBuilder().length());
 				
 				DataQuery dq = MageDb.getDQ();
@@ -335,7 +333,8 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			protected void query() throws Exception {
 
 				getStringBuilder().delete(getStringBuilder().length() - 6,
-						getStringBuilder().length());
+						getStringBuilder().length())
+						.append(" ON DUPLICATE KEY UPDATE `qty` = VALUES(`qty`)");;
 				
 				DataQuery dq = MageDb.getDQ();
 				dq.dataQuery(getStringBuilder().toString());
@@ -474,9 +473,9 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 
 			@Override
 			protected String getInitialSql() {
-				return new StringBuilder("INSERT IGNORE INTO ").append(MageDb.table("cataloginventory_stock_item"))
+				return new StringBuilder("INSERT  INTO ").append(MageDb.table("cataloginventory_stock_item"))
 						.append(" (`product_id`, `stock_id`, `qty`, `use_config_min_qty`, `max_sale_qty`,")
-						.append(" `is_in_stock`, `notify_stock_qty`, `manage_stock`, `qty_increments`)")
+						.append(" `is_in_stock`, `notify_stock_qty`, `manage_stock`, `qty_increments`) VALUES")
 						.toString();
 			}
 
@@ -490,11 +489,9 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			protected Object addItem(Object... param) throws Exception {
 				
 				 getStringBuilder()
-				 	.append(" SELECT * FROM (")
-						.append("SELECT ").append(param[0]).append(" AS `product_id`,")
-						.append(" 1 AS `stock_id`, 999 AS `qty`, 0 AS `use_config_min_qty`, 100 AS `max_sale_qty`, 1 AS `is_in_stock`,")
-						.append(" 50 AS `notify_stock_qty`, 1 AS `manage_stock`, 1 AS `qty_increments`")
-					.append(" ) AS `tmp` UNION");
+				 	.append(" (")
+						.append(param[0])
+						.append(", 1, 999, 0, 100, 1, 50, 0, 1),");
 				
 				return null;
 			}
@@ -502,8 +499,9 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			@Override
 			protected void query() throws Exception {
 
-				getStringBuilder().delete(getStringBuilder().length() - 6,
-						getStringBuilder().length());
+				getStringBuilder().delete(getStringBuilder().length() - 1,
+						getStringBuilder().length())
+					.append(" ON DUPLICATE KEY UPDATE `qty` = VALUES(`qty`)");
 				
 				DataQuery dq = MageDb.getDQ();
 				dq.dataQuery(getStringBuilder().toString());
@@ -740,7 +738,10 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 						.append("SELECT NULL, 4, '").append(item[1]).append("', '")
 							.append(item[0]).append("', 0 AS `has_options`, 0 AS `required_options`,")
 							.append(" NOW() AS `created_at`, NOW() AS `updated_at`")
-					.append(" ) AS `tmp` UNION");
+					.append(") AS `tmp` WHERE NOT EXISTS (")
+						.append(" SELECT `sku` FROM ").append(MageDb.table("catalog_product_entity"))
+						.append(" WHERE `sku` = '").append(item[0]).append("' LIMIT 1")
+					.append(") UNION ");
 				
 				return null;
 			}

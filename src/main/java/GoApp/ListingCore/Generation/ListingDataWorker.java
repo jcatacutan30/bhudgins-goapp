@@ -104,6 +104,8 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 	
 	private void insertCatalogProductEntityVarchar(Collection<Listing> items) throws Exception {
 		
+		CatalogProductEntityVarchar cpev = new CatalogProductEntityVarchar();
+		
 		for (Listing item : items) {
 
 			Lineup lineup = item.getLineup();
@@ -116,10 +118,10 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			
 			String urlKey = title.replace(" ", "-").toLowerCase();
 			
-			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
-			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
-			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
-			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.UrlKey, Store.ALL.getId(), urlKey);
+			cpev.add(item.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+			cpev.add(item.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
+			cpev.add(item.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
+			cpev.add(item.getProductId(), Attribute.UrlKey, Store.ALL.getId(), urlKey);
 
 			for (Store store : Store.values()) {
 
@@ -136,10 +138,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				
 				title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
 						lineupTitles, null, null, null);
-				
-				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.Name, store.getId(), title);
-				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaTitle, store.getId(), title);
-				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaDescription, store.getId(), title);
+				cpev.add(item.getProductId(), Attribute.Name, store.getId(), title);
+				cpev.add(item.getProductId(), Attribute.MetaTitle, store.getId(), title);
+				cpev.add(item.getProductId(), Attribute.MetaDescription, store.getId(), title);
 			}
 			
 			
@@ -150,9 +151,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				Case caseType = deviceCase.getCase();
 				Device device = deviceCase.getDevice();
 
-				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
-				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
-				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
+				cpev.add(child.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+				cpev.add(child.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
+				cpev.add(child.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
 			
 				for (Store store : Store.values()) {
 					
@@ -200,7 +201,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					
 					title = Title.generate(brandTitles, lineupTitles, designTitles, caseTitles, device.getName());
 
-					CatalogProductEntityVarchar.add(child.getProductId(), Attribute.Name, store.getId(), title);
+					cpev.add(child.getProductId(), Attribute.Name, store.getId(), title);
 //					cpev.add(child.getProductId(), Attribute.MetaTitle, store.getId(), title);
 //					cpev.add(child.getProductId(), Attribute.MetaDescription, store.getId(), title);
 					
@@ -210,7 +211,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			
 		} // for item : items
 		
-		CatalogProductEntityVarchar.flush();
+		cpev.flush();
 	}
 	
 	private void insertCatalogProductEntityDecimal(Collection<Listing> items) throws Exception {
@@ -224,7 +225,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			protected String getInitialSql() {
 				return new StringBuilder("INSERT INTO ")
 						.append(MageDb.table("catalog_product_entity_decimal"))
-						.append("(`attribute_id`, `store_id`, `entity_id`, `value`)")
+						.append("(`attribute_id`, `store_id`, `entity_id`, `value`) VALUES")
 						.toString();
 			}
 
@@ -243,12 +244,11 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				Double value = (Double) item[3];
 
 				getStringBuilder()
-					.append(" SELECT * FROM (")
-						.append(" SELECT ")
-							.append(attr).append(" AS `attribute_id`, ")
-							.append(storeId).append(" AS `store_id`, ")
-							.append(pid).append(" as `entity_id`, ? AS `value`")
-					.append(") AS `tmp` UNION");
+					.append(" (")
+						.append(attr).append(", ")
+						.append(storeId).append(", ")
+						.append(pid).append(", ?")
+					.append("),");
 				
 				return value;
 			}
@@ -256,7 +256,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			@Override
 			protected void query() throws Exception {
 
-				getStringBuilder().delete(getStringBuilder().length() - 6,
+				getStringBuilder().delete(getStringBuilder().length() - 1,
 						getStringBuilder().length())
 					.append(" ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
 				
@@ -328,9 +328,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			@Override
 			protected String getInitialSql() {
 				
-				return new StringBuilder("INSERT IGNORE INTO ")
+				return new StringBuilder("INSERT INTO ")
 						.append(MageDb.table("catalog_product_entity_text"))
-						.append(" (`attribute_id`, `store_id`, `entity_id`, `value`)")
+						.append(" (`attribute_id`, `store_id`, `entity_id`, `value`) VALUES")
 						.toString();
 			}
 
@@ -349,12 +349,11 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				String value = (String) item[3];
 
 				getStringBuilder()
-					.append(" SELECT * FROM (")
-						.append(" SELECT ")
-							.append(attr).append(" AS `attribute_id`, ")
-							.append(storeId).append(" AS `store_id`, ")
-							.append(pid).append(" as `entity_id`, ? AS `value`")
-					.append(") AS `tmp` UNION");
+					.append(" (")
+						.append(attr).append(", ")
+						.append(storeId).append(", ")
+						.append(pid).append(", ?")
+					.append("),");
 				
 				return value;
 			}
@@ -362,8 +361,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			@Override
 			protected void query() throws Exception {
 
-				getStringBuilder().delete(getStringBuilder().length() - 6,
-						getStringBuilder().length());
+				getStringBuilder().delete(getStringBuilder().length() - 1,
+						getStringBuilder().length())
+					.append(" ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
 				
 				DataQuery dq = MageDb.getDQ();
 				dq.preparedQueryString(getStringBuilder()
@@ -399,7 +399,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			protected String getInitialSql() {
 				return new StringBuilder("INSERT INTO ")
 					.append(MageDb.table("catalog_product_entity_int"))
-					.append(" (`attribute_id`, `store_id`, `entity_id`, `value`)")
+					.append(" (`attribute_id`, `store_id`, `entity_id`, `value`) VALUES")
 					.toString();
 			}
 
@@ -417,22 +417,20 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				String attrValue = (String) item[2];
 				
 				getStringBuilder()
-					.append(" SELECT * FROM (")
-						.append(" SELECT")
-							.append("(SELECT `attribute_id` FROM ").append(MageDb.table("eav_attribute"))
-								.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
-								.append(" AND `entity_type_id` = 4) AS `attribute_id`")
-							.append(", 0 AS `store_id`, ")
-							.append(pid).append(" AS `entity_id`")
-							.append(", (SELECT `option_id` FROM ").append(MageDb.table("eav_attribute"))
-								.append(" LEFT JOIN ").append(MageDb.table("eav_attribute_option"))
-									.append(" USING (`attribute_id`)")
-								.append(" LEFT JOIN ").append(MageDb.table("eav_attribute_option_value"))
-									.append(" USING (`option_id`)")
-								.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
-									.append(" AND `value` = '").append(attrValue)
-							.append("') AS `value`")
-						.append(") AS `tmp` UNION");
+					.append(" (")
+						.append("(SELECT `attribute_id` FROM ").append(MageDb.table("eav_attribute"))
+							.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
+							.append(" AND `entity_type_id` = 4), ")
+						.append("0, ").append(pid).append(", ")
+						.append("(SELECT `option_id` FROM ").append(MageDb.table("eav_attribute"))
+							.append(" LEFT JOIN ").append(MageDb.table("eav_attribute_option"))
+								.append(" USING (`attribute_id`)")
+							.append(" LEFT JOIN ").append(MageDb.table("eav_attribute_option_value"))
+								.append(" USING (`option_id`)")
+							.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
+								.append(" AND `value` = '").append(attrValue)
+						.append("')")
+					.append("),");
 				
 				return null;
 			}
@@ -440,7 +438,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			@Override
 			protected void query() throws Exception {
 
-				getStringBuilder().delete(getStringBuilder().length() - 6,
+				getStringBuilder().delete(getStringBuilder().length() - 1,
 						getStringBuilder().length())
 					.append(" ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
 				
@@ -467,7 +465,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				
 				return new StringBuilder("INSERT INTO ")
 						.append(MageDb.table("catalog_product_entity_int"))
-						.append(" (`attribute_id`, `store_id`, `entity_id`, `value`)")
+						.append(" (`attribute_id`, `store_id`, `entity_id`, `value`) VALUES")
 						.toString();
 			}
 
@@ -486,12 +484,11 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				int value = Integer.parseInt(item[3].toString());
 
 				getStringBuilder()
-					.append(" SELECT * FROM (")
-						.append(" SELECT ")
-							.append(attr).append(" AS `attribute_id`, ")
-							.append(storeId).append(" AS `store_id`, ")
-							.append(pid).append(" as `entity_id`, ? AS `value`")
-					.append(") AS `tmp` UNION");
+					.append(" (")
+						.append(attr).append(", ")
+						.append(storeId).append(", ")
+						.append(pid).append(", ?")
+					.append("),");
 				
 				return value;
 			}
@@ -499,7 +496,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			@Override
 			protected void query() throws Exception {
 
-				getStringBuilder().delete(getStringBuilder().length() - 6,
+				getStringBuilder().delete(getStringBuilder().length() - 1,
 						getStringBuilder().length())
 					.append(" ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
 				
@@ -555,7 +552,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				@Override
 				protected String getInitialSql() {
 					return new StringBuilder("INSERT INTO ")
-							.append(MageDb.table(tableName)).toString();
+							.append(MageDb.table(tableName))
+							.append(" (`entity_id`, `attribute_id`, `data_index`) VALUES")
+							.toString();
 				}
 
 				@Override
@@ -575,17 +574,17 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					if (attribute.equals(Attribute.DummyDevice)
 							|| attribute.equals(Attribute.DummyCaseType)) {
 						
-						attr = new StringBuilder("( SELECT `attribute_id` FROM ")
+						attr = new StringBuilder("(SELECT `attribute_id` FROM ")
 								.append(MageDb.table("eav_attribute"))
 								.append(" WHERE `attribute_code` = '")
 								.append(attribute.code()).append("')") .toString();
 					}
 
 					getStringBuilder()
-						.append(" SELECT * FROM (")
-							.append(" SELECT ").append(pid).append(" as `entity_id`, ")
-							.append(attr).append(" AS `attribute_id`, ? AS `data_index`")
-						.append(") AS `tmp` UNION");
+						.append(" (")
+							.append(pid).append(", ")
+							.append(attr).append(", ?")
+						.append("),");
 				
 					return dataIndex;
 				}
@@ -593,7 +592,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				@Override
 				protected void query() throws Exception {
 
-					getStringBuilder().delete(getStringBuilder().length() - 6,
+					getStringBuilder().delete(getStringBuilder().length() - 1,
 							getStringBuilder().length())
 						.append(" ON DUPLICATE KEY UPDATE `data_index` = VALUES(`data_index`)");
 					

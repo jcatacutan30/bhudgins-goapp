@@ -49,18 +49,12 @@ public class LineupAttribute {
 	 */
 	private static void _createLineupAttribute(String attributeCode) throws SQLException, JSchException {
 			
-		String sql = "INSERT IGNORE INTO " + MageDb.table("eav_attribute")
-				+ "(`entity_type_id`, `attribute_code`, `backend_type`, `frontend_input`,"
-					+ " `frontend_label`, `source_model`, `is_user_defined`) "
-				+ " SELECT * FROM ("
-					+ " SELECT 4 AS `entity_type_id`, '" + attributeCode + "' As `attribute_code`,"
-							+ "'int', 'select', '" + attributeCode + "' AS `frontend_label`,"
-					+ "'Magento\\\\Eav\\\\Model\\\\Entity\\\\Attribute\\\\Source\\\\Table', 1"
-				+ ") AS `tmp`"
-				+ " WHERE NOT EXISTS ("
-					+ " SELECT * FROM " + MageDb.table("eav_attribute")
-					+ " WHERE `attribute_code` = '" + attributeCode + "'" 
-				+ ")";
+		String sql = new StringBuilder("INSERT IGNORE INTO ").append(MageDb.table("eav_attribute"))
+				.append("(`entity_type_id`, `attribute_code`, `backend_type`, `frontend_input`,")
+				.append(" `frontend_label`, `source_model`, `is_user_defined`) VALUES")
+				.append(" (4, '").append(attributeCode).append("',").append("'int', 'select', '")
+				.append(attributeCode).append("',").append("'Magento\\\\Eav\\\\Model\\\\Entity\\\\Attribute\\\\Source\\\\Table'")
+				.append(", 1)").toString();
 		
 		DataQuery dq = MageDb.getDQ();
 		dq.dataQuery(sql);

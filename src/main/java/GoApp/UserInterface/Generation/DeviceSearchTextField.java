@@ -9,7 +9,7 @@ import javafx.scene.control.TextField;
 public class DeviceSearchTextField extends TextField implements ChangeListener<String> {
 	
 	public DeviceSearchTextField() {
-		this("");
+		this("HC-IPH|TPCR-IPH|LBWH-IPH");
 	}
 	
 	public DeviceSearchTextField(String text) {
