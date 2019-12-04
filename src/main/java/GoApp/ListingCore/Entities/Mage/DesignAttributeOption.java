@@ -20,7 +20,7 @@ import JLog2.JLog;
 
 public class DesignAttributeOption {
 	
-	public static void create(String attributeCode, Lineup lineup, Design design, int sortOrder) throws Exception {
+	public static synchronized void create(String attributeCode, Lineup lineup, Design design, int sortOrder) throws Exception {
 		
 		Long optionId = _getOptionId(attributeCode, design);
 		
@@ -34,7 +34,7 @@ public class DesignAttributeOption {
 		_setSwatchImage(optionId, lineup, design);
 	}
 	
-	private static void _setSwatchImage(Long optionId, Lineup lineup, Design design) throws Exception {
+	private static synchronized void _setSwatchImage(Long optionId, Lineup lineup, Design design) throws Exception {
 		
 		Case defaultImageCaseType = Case.collection.getByCodes("HC", "CR");
 		Device defaultImageDevice = Device.collection.getByCode("IPH11");
@@ -64,7 +64,7 @@ public class DesignAttributeOption {
 		dq.close();
 	}
 	
-	private static void _setOptionValue(Long optionId, Design design) throws Exception {
+	private static synchronized void _setOptionValue(Long optionId, Design design) throws Exception {
 		
 		List<String> values = new ArrayList<>();
 
@@ -113,7 +113,7 @@ public class DesignAttributeOption {
 		dq.close();
 	}
 	
-	private static Long _createOption(String attributeCode, int sortOrder) throws SQLException, JSchException {
+	private static synchronized Long _createOption(String attributeCode, int sortOrder) throws SQLException, JSchException {
 
 		String attributeIdSql = "(SELECT `attribute_id` FROM " + MageDb.table("eav_attribute")
 			+ " WHERE `attribute_code` = '" + attributeCode + "')";
@@ -129,7 +129,7 @@ public class DesignAttributeOption {
 		return generatedKeys.iterator().next();
 	}
 	
-	private static Long _getOptionId(String attributeCode, Design design) throws SQLException, JSchException {
+	private static synchronized Long _getOptionId(String attributeCode, Design design) throws SQLException, JSchException {
 
 		String attributeIdSql = "(SELECT `attribute_id` FROM " + MageDb.table("eav_attribute")
 			+ " WHERE `attribute_code` = '" + attributeCode + "')";

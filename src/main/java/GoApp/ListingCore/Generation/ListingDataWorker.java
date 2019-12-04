@@ -104,8 +104,6 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 	
 	private void insertCatalogProductEntityVarchar(Collection<Listing> items) throws Exception {
 		
-		CatalogProductEntityVarchar cpev = new CatalogProductEntityVarchar();
-		
 		for (Listing item : items) {
 
 			Lineup lineup = item.getLineup();
@@ -118,10 +116,10 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			
 			String urlKey = title.replace(" ", "-").toLowerCase();
 			
-			cpev.add(item.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
-			cpev.add(item.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
-			cpev.add(item.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
-			cpev.add(item.getProductId(), Attribute.UrlKey, Store.ALL.getId(), urlKey);
+			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
+			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
+			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.UrlKey, Store.ALL.getId(), urlKey);
 
 			for (Store store : Store.values()) {
 
@@ -138,9 +136,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				
 				title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
 						lineupTitles, null, null, null);
-				cpev.add(item.getProductId(), Attribute.Name, store.getId(), title);
-				cpev.add(item.getProductId(), Attribute.MetaTitle, store.getId(), title);
-				cpev.add(item.getProductId(), Attribute.MetaDescription, store.getId(), title);
+				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.Name, store.getId(), title);
+				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaTitle, store.getId(), title);
+				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaDescription, store.getId(), title);
 			}
 			
 			
@@ -151,9 +149,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				Case caseType = deviceCase.getCase();
 				Device device = deviceCase.getDevice();
 
-				cpev.add(child.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
-				cpev.add(child.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
-				cpev.add(child.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
+				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
+				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
 			
 				for (Store store : Store.values()) {
 					
@@ -201,7 +199,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					
 					title = Title.generate(brandTitles, lineupTitles, designTitles, caseTitles, device.getName());
 
-					cpev.add(child.getProductId(), Attribute.Name, store.getId(), title);
+					CatalogProductEntityVarchar.add(child.getProductId(), Attribute.Name, store.getId(), title);
 //					cpev.add(child.getProductId(), Attribute.MetaTitle, store.getId(), title);
 //					cpev.add(child.getProductId(), Attribute.MetaDescription, store.getId(), title);
 					
@@ -211,7 +209,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			
 		} // for item : items
 		
-		cpev.flush();
+		CatalogProductEntityVarchar.flush();
 	}
 	
 	private void insertCatalogProductEntityDecimal(Collection<Listing> items) throws Exception {

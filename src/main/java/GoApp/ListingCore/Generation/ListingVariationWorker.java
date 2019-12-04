@@ -20,8 +20,11 @@ public class ListingVariationWorker extends AbstractWorker<Listing> {
 		JLog.fine("Fetching " + item.getLineup().getCode() + " designs");
 		item.populateChildren();
 		
+		if (item.getChildren().size() == 0)
+			return;
+		
 		JLog.fine("Creating " + item.getLineup().getCode() + " attribute");
-		LineupAttribute.create(item.getLineup());
+		LineupAttribute.create(item.getLineup(), item.getChildren());
 	}
 
 	@Override

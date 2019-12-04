@@ -1,6 +1,7 @@
 package GoApp.ListingCore.Entities.Mage;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 
@@ -11,6 +12,7 @@ import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Design;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Model.Language;
+import GoApp.ListingCore.Model.Listing;
 import JLog2.JLog;
 
 public class LineupAttribute {
@@ -28,12 +30,32 @@ public class LineupAttribute {
 		designLocalization.put(Language.JA, "模様");
 	}
 
-	public static void create(Lineup lineup) throws Exception {
+	public static void create(Lineup lineup, Collection<Listing> children) throws Exception {
 
 		String attributeCode = "designs_" + lineup.getCode().toLowerCase();
 		_createLineupAttribute(attributeCode);
 		
 		Collection<Design> designs = Design.collection.getByLineupID(lineup.getId());
+		
+		Collection<String> childrenDesigns = new ArrayList<>();
+		for (Listing child : children) {
+			String cde = child.getDesign().getCode();
+			if (!childrenDesigns.contains(cde))
+				childrenDesigns.add(cde);
+		}
+		
+		Collection<Design> remove = new ArrayList<>();
+		for (Design dsn : designs) {
+			if (!childrenDesigns.contains(dsn.getCode()))
+				remove.add(dsn);
+		}
+		
+		for (Design dsn : remove)
+			designs.remove(dsn);
+		
+		childrenDesigns.clear();
+		remove.clear();
+		
 		
 		int ctr = 0;
 		for (Design design : designs)
@@ -47,7 +69,7 @@ public class LineupAttribute {
 	 * @throws SQLException 
 	 * @throws JSchException 
 	 */
-	private static void _createLineupAttribute(String attributeCode) throws SQLException, JSchException {
+	private static synchronized void _createLineupAttribute(String attributeCode) throws SQLException, JSchException {
 			
 		String sql = new StringBuilder("INSERT IGNORE INTO ").append(MageDb.table("eav_attribute"))
 				.append("(`entity_type_id`, `attribute_code`, `backend_type`, `frontend_input`,")
@@ -64,7 +86,7 @@ public class LineupAttribute {
 		_attachAttributeToSet(attributeCode);
 	}
 	
-	private static void _attachAttributeToSet(String attributeCode) throws SQLException, JSchException {
+	private static synchronized void _attachAttributeToSet(String attributeCode) throws SQLException, JSchException {
 		
 		String attributeIdSql = "(SELECT `attribute_id` FROM " + MageDb.table("eav_attribute")
 			+ " WHERE `attribute_code` = '" + attributeCode + "')";
@@ -80,7 +102,7 @@ public class LineupAttribute {
 		dq.close();
 	}
 	
-	private static void _setAttributeConfig(String attributeCode) throws SQLException, JSchException {
+	private static synchronized void _setAttributeConfig(String attributeCode) throws SQLException, JSchException {
 		
 		String attributeIdSql = "(SELECT `attribute_id` FROM " + MageDb.table("eav_attribute")
 		+ " WHERE `attribute_code` = '" + attributeCode + "')";
