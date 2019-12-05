@@ -92,6 +92,16 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 	@Override
 	protected void processBatch(Collection<Listing> items) throws Exception {
 		
+		try { _processBatch(items); }
+		catch (Exception exc) {
+			for (Listing item : items)
+				item.addError(exc);
+			throw exc;
+		}
+	}
+	
+	private void _processBatch(Collection<Listing> items) throws Exception {
+		
 		AbstractSqlBuilder<String> builderMediaGalleryValueDelete = builderMediaGalleryValueDelete();
 		AbstractSqlBuilder<String> builderMediaGalleryValue = builderMediaGalleryValue(builderMediaGalleryValueDelete);
 		AbstractSqlBuilder<String> builderMediaGalleryValueToEntity = builderMediaGalleryValueToEntity();
@@ -143,6 +153,7 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 			}
 			
 			caproenmega.done();
+			item.listingProgress.incrementProgress();
 			
 			Lineup lineup = item.getLineup();
 			Brand brand = Brand.collection.getById(lineup.getBrandId());
@@ -197,6 +208,9 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 		CatalogProductEntityVarchar.flush();
 		builderMediaGalleryValue.done();
 		builderMediaGalleryValueToEntity.done();
+
+		for (Listing item : items)
+			item.listingProgress.incrementProgress();
 	}
 	
 	private Map<String, Map<Integer, Long>> loadProductImageCache(String lineupCode, String brandCode) throws JSchException, SQLException {

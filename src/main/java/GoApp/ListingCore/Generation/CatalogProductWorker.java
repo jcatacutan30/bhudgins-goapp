@@ -27,32 +27,57 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 
 	@Override
 	protected void process(Listing item) throws Exception { }
+	
+	
 
 	@Override
 	protected void processBatch(Collection<Listing> items) throws Exception {
-
+		
+		try { _processBatch(items); }
+		catch (Exception exc) {
+			for (Listing item : items)
+				item.addError(exc);
+			throw exc;
+		}
+	}
+	
+	private void _processBatch(Collection<Listing> items) throws Exception {
 		
 		try {
 			
 			insertCatalogProductEntity(items);
 			attachProductIds(items);
 			
+			for (Listing item : items)
+				item.listingProgress.incrementProgress();
+			
+			
 			List<Future<Object>> futures = new ArrayList<>();
 			
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
+					
 					insertCatalogProductWebsite(items);
 					insertCatalogProductSuperAttribute(items);
 					insertCatalogProductSuperAttributeLabel(items);
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
 					return null;
 				}
 			}));
 			
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
+					
 					insertCatalogInventoryStockItem(items);
 					insertCatalogInventoryStockStatusReplica(items); // INDEX TABLE
 					insertCatalogInventoryStockStatus(items); // INDEX TABLE
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
 					return null;
 				}
 			}));
@@ -60,8 +85,13 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
+					
 					insertCatalogProductSuperLink(items);
 					insertCatalogProductRelation(items);
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
 					return null;
 				}
 			}));
@@ -69,7 +99,12 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
+					
 					insertCatalogCategoryProduct(items);
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
 					return null;
 				}
 			}));

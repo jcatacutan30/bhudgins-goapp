@@ -8,6 +8,7 @@ import javax.naming.OperationNotSupportedException;
 
 import GoApp.ListingCore.Generation.Filtering;
 import JLog2.JLog;
+import GoApp.ListingCore.Progress;
 import GoApp.ListingCore.Entities.Design;
 import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
@@ -36,13 +37,17 @@ public class Listing {
 	
 	
 	
-	public ListingProgress progress = new ListingProgress();
+	public ListingProgress listingProgress;
+	public Collection<Throwable> errors = new ArrayList<>();
 	public Filter filter = new Filter();
 	
 
-	
-	/*
-	 * Class Methods
+	/**
+	 * Variation Listing Constructor
+	 * @param designId
+	 * @param deviceCaseId
+	 * @param lineup
+	 * @throws Exception
 	 */
 	public Listing(Long designId, Long deviceCaseId, Lineup lineup) throws Exception {
 		
@@ -51,10 +56,28 @@ public class Listing {
 		this.lineup = lineup;
 	}
 	
-	public Listing(Long lineupId) throws Exception {
+	
+	/**
+	 * Parent Listing Constructor
+	 * @param lineupId
+	 * @throws Exception
+	 */
+	public Listing(Long lineupId, Progress progress) throws Exception {
 		
+		listingProgress = new ListingProgress(progress);
 		lineup = Lineup.collection.getById(lineupId);
 		isParent = true;
+
+
+		/**
+		 * 1 - Full Lineup
+		 * 2 - Variations
+		 * 5 - CatalogProduct
+		 * 5 - Data
+		 * 2 - Images
+		 */
+		listingProgress.incrementTotal(15);
+		
 	}
 	
 	public void setProductId(Long id) {
@@ -156,6 +179,10 @@ public class Listing {
 		
 		parentOnlyOperation();
 		return children;
+	}
+	
+	public void addError(Throwable thr) {
+		errors.add(thr);
 	}
 	
 	@Override

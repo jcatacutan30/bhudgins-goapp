@@ -24,7 +24,7 @@ import QueueProcess.ICallback;
 
 public class Generation {
 	
-	private static Progress progress;
+	private static Progress _progress;
     private static ExecutorService executor;
     private static Future<Object> genFuture;
     private static ArrayList<Throwable> errors;
@@ -37,8 +37,8 @@ public class Generation {
 
 	public static void generate(ProgressListener pl) {
 		
-		progress = new Progress(pl);
-		progress.addListener(new ProgressListener() {
+		_progress = new Progress(pl);
+		_progress.addListener(new ProgressListener() {
 
 			@Override
 			public void progressed(int total, int progress) { }
@@ -95,8 +95,8 @@ public class Generation {
 			errors.clear();
 		errors = new ArrayList<>();
 		
-		if (progress != null)
-			progress.reset();
+		if (_progress != null)
+			_progress.reset();
 	}
 	
 	private static void startGeneration() {
@@ -109,8 +109,8 @@ public class Generation {
 				catch(Exception exc) {
 					(new Thread() {
 						public void run() {
-							progress.reset();
-							progress.done();
+							_progress.reset();
+							_progress.done();
 						}
 					}).start();
 					throw exc;
@@ -132,9 +132,9 @@ public class Generation {
 	
 	private static void itemDone(Listing item) {
 		
+		item.listingProgress.incrementProgress();
 		JLog.info(item.getLineup() + " - Generation completed");
 		item.dispose();
-		progress.increment();
 	}
 	
 	private static void createImageGalleryFacilitator() {
@@ -144,19 +144,28 @@ public class Generation {
 		
 		ICallback callback = new ICallback() {
 			@Override
-			public void done(Collection<Throwable> errs) {
-				
-				if (errs != null && errs.size() > 0)
-					errors.addAll(errs);
-			}
+			public void done(Collection<Throwable> errs) { }
 		};
 		
 		AbstractCallback<Listing> individualCallback = new AbstractCallback<>() {
 			@Override
 			public void call(Collection<Listing> items) {
 				for (Listing item : items) {
-					progress.increment();
-					itemDone(item);
+
+					if (item.errors.size() == 0) {
+
+						itemDone(item);						
+					}
+					else {
+						
+						errors.addAll(item.errors);
+						
+						JLog.error(item.getLineup()
+								+ "Image Gallery Error");
+
+						int rem = item.listingProgress.getRemaining();
+						item.listingProgress.incrementProgress(rem);
+					}
 				}
 			}
 		};
@@ -172,20 +181,30 @@ public class Generation {
 		
 		ICallback callback = new ICallback() {
 			@Override
-			public void done(Collection<Throwable> errs) {
-				
-				if (errs != null && errs.size() > 0)
-					errors.addAll(errs);
-			}
+			public void done(Collection<Throwable> errs) { }
 		};
 		
 		AbstractCallback<Listing> individualCallback = new AbstractCallback<>() {
 			@Override
 			public void call(Collection<Listing> items) {
 				for (Listing item : items) {
-					imgafac.addToQueue(item);
-					progress.increment();
-					JLog.info(item.getLineup() + " - Queued  to catalog image setting");
+
+					if (item.errors.size() == 0) {
+
+						imgafac.addToQueue(item);
+						JLog.info(item.getLineup() + " Queued  to catalog image setting");
+						
+					}
+					else {
+						
+						errors.addAll(item.errors);
+						
+						JLog.error(item.getLineup()
+								+ " - Listing Data Error");
+
+						int rem = item.listingProgress.getRemaining();
+						item.listingProgress.incrementProgress(rem);
+					}
 				}
 			}
 		};
@@ -201,11 +220,7 @@ public class Generation {
 		
 		ICallback callback = new ICallback() {
 			@Override
-			public void done(Collection<Throwable> errs) {
-				
-				if (errs != null && errs.size() > 0)
-					errors.addAll(errs);
-			}
+			public void done(Collection<Throwable> errs) { }
 		};
 		
 		AbstractCallback<Listing> individualCallback = new AbstractCallback<>() {
@@ -213,9 +228,25 @@ public class Generation {
 			public void call(Collection<Listing> items) {
 				
 				for (Listing item : items) {
-					caprofac.addToQueue(item);
-					JLog.info(item.getLineup() + " Queued  to catalog product creation");
-					progress.increment();
+					
+					if (item.errors.size() == 0) {
+						
+						caprofac.addToQueue(item);
+						JLog.info(item.getLineup() + " Queued  to catalog product creation");
+						
+					}
+					else {
+						
+						errors.addAll(item.errors);
+						
+						JLog.error(item.getLineup()
+								+ " - Variant Creation Error");
+
+						int rem = item.listingProgress.getRemaining();
+						item.listingProgress.incrementProgress(rem);
+						
+					}
+					
 				}
 			}
 		};
@@ -232,11 +263,7 @@ public class Generation {
 		
 		ICallback callback = new ICallback() {
 			@Override
-			public void done(Collection<Throwable> errs) {
-				
-				if (errs != null && errs.size() > 0)
-					errors.addAll(errs);
-			}
+			public void done(Collection<Throwable> errs) { }
 		};
 		
 		AbstractCallback<Listing> individualCallback = new AbstractCallback<>() {
@@ -244,9 +271,23 @@ public class Generation {
 			public void call(Collection<Listing> items) {
 				
 				for (Listing item : items) {
-					lidafac.addToQueue(item);
-					progress.increment();
-					JLog.info(item.getLineup() + " - Queued to data setting");
+					
+					if (item.errors.size() == 0) {
+
+						lidafac.addToQueue(item);
+						JLog.info(item.getLineup() + " - Queued to data setting");
+						
+					}
+					else {
+						
+						errors.addAll(item.errors);
+						
+						JLog.error(item.getLineup()
+								+ " - Catalog Product Error");
+
+						int rem = item.listingProgress.getRemaining();
+						item.listingProgress.incrementProgress(rem);
+					}
 				}
 			}
 		};
@@ -265,13 +306,12 @@ public class Generation {
 		
 		for (Lineup lineup : lineups) {
 			
-			Listing listing = new Listing(lineup.getId());
+			Listing listing = new Listing(lineup.getId(), _progress);
 			
 			for (DeviceCase device : devices)
 				listing.addDevice(device.getId());
 				
 			livafac.addToQueue(listing);
-			progress.incrementTotal(listing.progress.total.intValue());
 			JLog.info(lineup.toString() + " - Added to generation queue");
 		}
 	}

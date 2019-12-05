@@ -44,41 +44,76 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 	@Override
 	protected void processBatch(Collection<Listing> items) throws Exception {
 		
+		try { _processBatch(items); }
+		catch (Exception exc) {
+			for (Listing item : items)
+				item.addError(exc);
+			throw exc;
+		}
+	}
+	
+	private void _processBatch(Collection<Listing> items) throws Exception {
+		
 		try {
 
 			List<Future<Object>> futures = new ArrayList<>();
 			
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
+					
 					insertCatalogProductEntityVarchar(items);
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
 					return null;
 				}
 			}));
 			
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
+					
 					insertCatalogProductEntityDecimal(items);
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
 					return null;
 				}
 			}));
 			
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
+					
 					insertCatalogProductEntityInt(items);
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
 					return null;
 				}
 			}));
 			
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
+					
 					insertCatalogProductEntityText(items);
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
 					return null;
 				}
 			}));
 			
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
+					
 					insertCatalogSearchFullText(items);
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
 					return null;
 				}
 			}));
