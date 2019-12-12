@@ -30,7 +30,7 @@ public class Category {
 	
 	private static void create(Brand brand) throws Exception {
 		
-		throw new Exception("Brand Category Creation Unimplemented");
+		throw new Exception("Brand Category Creation Unimplemented. Cannot create category for " + brand);
 	}
 
 	private static void load(Brand brand) throws JSchException, SQLException {

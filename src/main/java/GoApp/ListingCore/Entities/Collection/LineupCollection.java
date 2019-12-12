@@ -2,9 +2,11 @@ package GoApp.ListingCore.Entities.Collection;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 
 import DataQuery.DataQuery;
+import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
 
 public class LineupCollection extends AbstractEntityCollection<Lineup> {
@@ -38,9 +40,24 @@ public class LineupCollection extends AbstractEntityCollection<Lineup> {
 	}
 
 
-	public Collection<Lineup> search(String query) throws Exception {
+	public Collection<Lineup> search(String qry) throws Exception {
+		
+		Collection<String> queries = new ArrayList<>();
+		queries.add(qry);
+		
+		if (qry.contains("|")) {
+			String[] tmp = qry.split("\\|");
+			queries.clear();
+			queries.addAll(Arrays.asList(tmp));
+		}
+		
+		String query = "(";
+		for (String q : queries)
+			query = query + "`LineupLabel` LIKE '%" + q + "%' OR `Lineup` LIKE '%" + q + "%' OR ";
+
+		
 		ArrayList<String> wheres = new ArrayList<>();
-		wheres.add("(`LineupLabel` LIKE '%" + query + "%' OR `Lineup` LIKE '%" + query + "%')");
+		wheres.add(query.substring(0, query.length() - 4) + ")");
 		return get(wheres);
 	}
 	

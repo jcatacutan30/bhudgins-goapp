@@ -462,6 +462,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 								.append(" USING (`option_id`)")
 							.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
 								.append(" AND `value` = '").append(attrValue)
+								.append(" LIMIT 1")
 						.append("')")
 					.append("),");
 				
