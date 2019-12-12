@@ -30,8 +30,24 @@ public class DesignAttributeOption {
 		}
 
 		JLog.fine("Setting option for " + lineup.getCode() + "-" + design.getCode());
-		_setOptionValue(optionId, design);
-		_setSwatchImage(optionId, lineup, design);
+		
+		try {
+			_setOptionValue(optionId, design);
+			_setSwatchImage(optionId, lineup, design);
+		} catch (Exception exc) {
+			deleteOption(optionId);
+			throw exc;
+		}
+	}
+	
+	private static void deleteOption(Long optionId) throws JSchException, SQLException {
+
+		String sql = "DELETE FROM " + MageDb.table("eav_attribute_option")
+			+ " WHERE `option_id` = " + optionId;
+
+		DataQuery dq = MageDb.getDQ();
+		dq.dataQuery(sql);
+		dq.close();
 	}
 	
 	private static synchronized void _setSwatchImage(Long optionId, Lineup lineup, Design design) throws Exception {

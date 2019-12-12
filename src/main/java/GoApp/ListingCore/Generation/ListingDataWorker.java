@@ -149,7 +149,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			String title = Title.generate(Brand.collection.getTitle(brand.getId(), defaultStore.getLanguage()),
 					lineup.getTitles(Store.UK.getLanguage()), null, null, null);
 			
-			String urlKey = title.replace(" ", "-").toLowerCase();
+			String urlKey = Title.urlize(title);
 			
 			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
 			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
@@ -462,6 +462,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 								.append(" USING (`option_id`)")
 							.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
 								.append(" AND `value` = '").append(attrValue)
+								.append(" LIMIT 1")
 						.append("')")
 					.append("),");
 				

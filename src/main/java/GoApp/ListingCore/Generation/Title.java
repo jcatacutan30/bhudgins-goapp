@@ -1,5 +1,7 @@
 package GoApp.ListingCore.Generation;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -61,6 +63,12 @@ public class Title {
 		}
 		
 		return title;
+	}
+	
+	public static String urlize(String str) {
+		return URLEncoder.encode(str.replace(" ", "-")
+				.replace("'", "")
+				.toLowerCase(), StandardCharsets.UTF_8);
 	}
 	
 	private static List<String> sortByLength(Collection<String> collection) {
