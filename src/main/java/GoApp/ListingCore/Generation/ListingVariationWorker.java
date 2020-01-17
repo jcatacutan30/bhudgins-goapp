@@ -1,12 +1,17 @@
 package GoApp.ListingCore.Generation;
 
+import java.sql.SQLException;
 import java.util.Collection;
 
+import com.jcraft.jsch.JSchException;
+
+import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Mage.LineupAttribute;
 import GoApp.ListingCore.Model.Listing;
 import JLog2.JLog;
 import QueueProcess.AbstractFacilitator;
 import QueueProcess.AbstractWorker;
+import DataQuery.DataQuery;
 
 public class ListingVariationWorker extends AbstractWorker<Listing> {
 
@@ -23,7 +28,7 @@ public class ListingVariationWorker extends AbstractWorker<Listing> {
 		}
 	}
 	
-	private void _process(Listing item) throws Exception {
+private void _process(Listing item) throws Exception {
 		
 		JLog.fine("Fetching " + item.getLineup().getCode() + " designs");
 		item.populateChildren();
@@ -33,8 +38,31 @@ public class ListingVariationWorker extends AbstractWorker<Listing> {
 			throw new Exception("No variation available for " + item.getLineup());
 		
 		JLog.fine("Creating " + item.getLineup().getCode() + " attribute");
-		LineupAttribute.create(item.getLineup(), item.getChildren());
+		
+		try {
+			LineupAttribute.create(item.getLineup(), item.getChildren());
+		}
+		finally {
+			
+			try { deleteInvalidOptions(); }
+			catch (Exception exc) { JLog.printStackTrace(exc); }
+		}
+		
 		item.listingProgress.incrementProgress();
+	}
+	
+	private void deleteInvalidOptions() throws JSchException, SQLException {
+
+		
+		String sql = new StringBuilder("DELETE FROM ")
+				.append(MageDb.table("eav_attribute_option"))
+				.append(" WHERE `option_id` NOT IN (SELECT `option_id` FROM ").append(MageDb.table("eav_attribute_option_value")).append(")")
+				.append(" AND `attribute_id` IN (SELECT `attribute_id` FROM ").append(MageDb.table("eav_attribute")).append(" WHERE `attribute_code` LIKE 'designs_%')")
+				.toString();
+		
+		DataQuery dq = MageDb.getDQ();
+		dq.dataQuery(sql);
+		dq.close();
 	}
 
 	@Override

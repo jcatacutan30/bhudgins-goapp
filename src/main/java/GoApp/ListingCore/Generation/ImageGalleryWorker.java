@@ -24,7 +24,7 @@ import QueueProcess.AbstractWorker;
 public class ImageGalleryWorker extends AbstractWorker<Listing> {
 
 	private static final Attribute[] mediaGalleryAttributes = { Attribute.MediaGallery,
-			Attribute.Gallery, Attribute.SwatchImage };
+			Attribute.Gallery, Attribute.SwatchImage, Attribute.Image };
 	
 	private static final Attribute[] varCharAttributes = { Attribute.Image,
 			Attribute.SmallImage, Attribute.Thumbnail };

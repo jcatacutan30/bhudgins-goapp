@@ -711,12 +711,13 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 				
 				getStringBuilder().append(" SELECT * FROM (")
 				
-						.append("SELECT ").append(item[0]).append(" AS `product_id`,")
-								.append("1 AS `website_id`")
+						.append("SELECT ").append(item[0]).append(" AS `product_id`, ")
+								.append(item[1]).append(" AS `website_id`")
 								
 						.append(" ) AS `tmp`  WHERE NOT EXISTS (")
 							.append(" SELECT * FROM ").append(MageDb.table("catalog_product_website"))
 							.append(" WHERE `product_id` = ").append(item[0])
+							.append(" AND `website_id` = ").append(item[1])
 						.append(") UNION");
 				
 				return null;
@@ -737,9 +738,21 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 		
 		for (Listing item : items) {
 			
-			for (Listing child : item.getChildren())
-				builder.add(child.getProductId());
-			builder.add(item.getProductId());
+			for (Listing child : item.getChildren()) {
+				builder.add(child.getProductId(), 1);
+				builder.add(child.getProductId(), 2);
+				builder.add(child.getProductId(), 3);
+				builder.add(child.getProductId(), 4);
+				builder.add(child.getProductId(), 5);
+				builder.add(child.getProductId(), 6);
+			}
+			
+			builder.add(item.getProductId(), 1);
+			builder.add(item.getProductId(), 2);
+			builder.add(item.getProductId(), 3);
+			builder.add(item.getProductId(), 4);
+			builder.add(item.getProductId(), 5);
+			builder.add(item.getProductId(), 6);
 		}
 		
 		builder.done();

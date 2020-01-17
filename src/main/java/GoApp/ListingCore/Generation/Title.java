@@ -66,8 +66,10 @@ public class Title {
 	}
 	
 	public static String urlize(String str) {
-		return URLEncoder.encode(str.replace(" ", "-")
+		return URLEncoder.encode(
+				str.replace(" ", "-")
 				.replace("'", "")
+				.replace("/", "-")
 				.toLowerCase(), StandardCharsets.UTF_8);
 	}
 	

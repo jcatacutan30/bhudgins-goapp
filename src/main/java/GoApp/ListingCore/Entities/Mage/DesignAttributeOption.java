@@ -114,8 +114,12 @@ public class DesignAttributeOption {
 				else if (titles.containsKey(Language.DEFAULT)
 						&& titles.get(Language.DEFAULT).size() > 0)
 					title = titles.get(Language.DEFAULT).iterator().next();
-				else
-					throw new Exception("No title found for " + design);
+				else {
+					Lineup lineup = Lineup.collection.getById(design.getLineupId());
+					throw new Exception("No title found for " + lineup + " - " + design);
+				}
+				
+				
 				
 				values.add(title);
 			}
