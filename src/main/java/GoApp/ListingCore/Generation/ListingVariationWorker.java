@@ -40,7 +40,11 @@ private void _process(Listing item) throws Exception {
 		JLog.fine("Creating " + item.getLineup().getCode() + " attribute");
 		
 		try {
+<<<<<<< HEAD
 //			LineupAttribute.create(item.getLineup(), item.getChildren());
+=======
+			LineupAttribute.create(item.getLineup(), item.getChildren());
+>>>>>>> 9a96c878875970b39247ad2ddf5253a0b8b70b3c
 		}
 		finally {
 			
@@ -60,7 +64,10 @@ private void _process(Listing item) throws Exception {
 				.append(" AND `attribute_id` IN (SELECT `attribute_id` FROM ").append(MageDb.table("eav_attribute")).append(" WHERE `attribute_code` LIKE 'designs_%')")
 				.toString();
 		
+<<<<<<< HEAD
 		JLog.debug(sql);
+=======
+>>>>>>> 9a96c878875970b39247ad2ddf5253a0b8b70b3c
 		DataQuery dq = MageDb.getDQ();
 		dq.dataQuery(sql);
 		dq.close();
