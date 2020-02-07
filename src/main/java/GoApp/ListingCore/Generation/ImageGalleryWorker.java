@@ -14,6 +14,7 @@ import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Brand;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Entities.Mage.Attribute;
+import GoApp.ListingCore.Generation.GenerationConfig.DataType;
 import GoApp.ListingCore.Model.Listing;
 import GoApp.ListingCore.TableBuilder.AbstractSqlBuilder;
 import GoApp.ListingCore.TableBuilder.CatalogProductEntityVarchar;
@@ -102,6 +103,12 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 	
 	private void _processBatch(Collection<Listing> items) throws Exception {
 		
+		if (!GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTITY_VARCHAR_IMAGES)
+				&& !GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTITY_MEDIA_GALLERY)
+				&& !GenerationConfig.isIncluded(DataType.CATALOG_PROUCT_ENTITY_MEDIA_GALLERY_VALUE)
+				&& !GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTTY_MEDIA_GALLERY_VALUE_ENTITY))
+			return;
+		
 		AbstractSqlBuilder<String> builderMediaGalleryValueDelete = builderMediaGalleryValueDelete();
 		AbstractSqlBuilder<String> builderMediaGalleryValue = builderMediaGalleryValue(builderMediaGalleryValueDelete);
 		AbstractSqlBuilder<String> builderMediaGalleryValueToEntity = builderMediaGalleryValueToEntity();
@@ -115,18 +122,22 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 					item.getLineup().getBrandId()), item.getLineup());
 			
 			images.put(item.getProductId(), imgs);
-			
-			if (imgs.containsKey(1)) {
 
-				String url = imgs.get(1);
-				for (Attribute attr : varCharAttributes)
-					CatalogProductEntityVarchar.add(item.getProductId(), attr, 0, url);
+			if (GenerationConfig.isIncluded(DataType
+					.CATALOG_PRODUCT_ENTITY_VARCHAR_IMAGES)) {
+				if (imgs.containsKey(1)) {
+					String url = imgs.get(1);
+					for (Attribute attr : varCharAttributes)
+						CatalogProductEntityVarchar.add(item.getProductId(), attr, 0, url);
+				}
 			}
 			
-			for (String url : imgs.values()) {
-				
-				for (Attribute attr : mediaGalleryAttributes)
-					caproenmega.add(attr.id(), url);
+			if (GenerationConfig.isIncluded(DataType
+					.CATALOG_PRODUCT_ENTITY_MEDIA_GALLERY)) {
+				for (String url : imgs.values()) {
+					for (Attribute attr : mediaGalleryAttributes)
+						caproenmega.add(attr.id(), url);
+				}
 			}
 			
 			for (Listing child : item.getChildren()) {
@@ -137,77 +148,113 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 				
 				images.put(child.getProductId(), childImgs);
 				
-				if (childImgs.containsKey(1)) {
-
-					String url = childImgs.get(1);
-					for (Attribute attr : varCharAttributes)
-						CatalogProductEntityVarchar.add(child.getProductId(), attr, 0, url);
+				if (GenerationConfig.isIncluded(DataType
+						.CATALOG_PRODUCT_ENTITY_VARCHAR_IMAGES)) {
+					if (childImgs.containsKey(1)) {
+						String url = childImgs.get(1);
+						for (Attribute attr : varCharAttributes)
+							CatalogProductEntityVarchar.add(child.getProductId(), attr, 0, url);
+					}
 				}
 
-				for (String url : childImgs.values()) {
-					
-					for (Attribute attr : mediaGalleryAttributes)
-						caproenmega.add(attr.id(), url);
+				if (GenerationConfig.isIncluded(DataType
+						.CATALOG_PRODUCT_ENTITY_MEDIA_GALLERY)) {
+					for (String url : childImgs.values()) {
+						for (Attribute attr : mediaGalleryAttributes)
+							caproenmega.add(attr.id(), url);
+					}
 				}
 				
 			}
-			
-			caproenmega.done();
+
+			if (GenerationConfig.isIncluded(DataType
+					.CATALOG_PRODUCT_ENTITY_MEDIA_GALLERY))
+				caproenmega.done();
+				
 			item.listingProgress.incrementProgress();
 			
-			Lineup lineup = item.getLineup();
-			Brand brand = Brand.collection.getById(lineup.getBrandId());
-			
-			// Map<url, Map<attributeId, valueId>>
-			Map<String, Map<Integer, Long>> savedImages = new HashMap<>();
-			
-			try { savedImages = loadProductImageCache(lineup.getCode(), brand.getCode()); }
-			catch (Exception exc) { JLog.printStackTrace(exc); }
+
+			if (GenerationConfig.isIncluded(DataType.CATALOG_PROUCT_ENTITY_MEDIA_GALLERY_VALUE) ||
+					GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTTY_MEDIA_GALLERY_VALUE_ENTITY)) {
+				
+				// Map<url, Map<attributeId, valueId>>
+				Map<String, Map<Integer, Long>> savedImages = new HashMap<>();
+				
+				Lineup lineup = item.getLineup();
+				Brand brand = Brand.collection.getById(lineup.getBrandId());
+				
+				try { savedImages = loadProductImageCache(lineup.getCode(), brand.getCode()); }
+				catch (Exception exc) { JLog.printStackTrace(exc); }
 			
 	
-			for (Entry<Long, HashMap<Integer, String>> entry : images.entrySet()) {
-				
-				Long pid = entry.getKey();
-				
-				for (Entry<Integer, String> entry1 : entry.getValue().entrySet()) {
+				for (Entry<Long, HashMap<Integer, String>> entry : images.entrySet()) {
 					
-					int position = entry1.getKey();
-					String url = entry1.getValue();
+					Long pid = entry.getKey();
 					
-					for (Attribute attr : mediaGalleryAttributes) {
+					for (Entry<Integer, String> entry1 : entry.getValue().entrySet()) {
 						
-						if (!savedImages.containsKey(url)) {
-							JLog.error(new StringBuilder("IMAGE NOT FOUND _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _")
-									.append(System.lineSeparator()).append(url));
+						int position = entry1.getKey();
+						String url = entry1.getValue();
+						
+						for (Attribute attr : mediaGalleryAttributes) {
 							
-							for (String tmpUrl : savedImages.keySet())
-								JLog.debug(tmpUrl);
+							if (!savedImages.containsKey(url)) {
+								JLog.error(new StringBuilder("IMAGE NOT FOUND _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _")
+										.append(System.lineSeparator()).append(url));
+								
+								for (String tmpUrl : savedImages.keySet())
+									JLog.debug(tmpUrl);
+								
+								throw new Exception("Image not saved: " + url);
+							}
 							
-							throw new Exception("Image not saved: " + url);
+							if (!savedImages.get(url).containsKey(attr.id())) {
+								throw new Exception(url + " not set for attribute: "
+										+ attr.name() + " (" + attr.id() + ")");
+							}
+							
+							builderMediaGalleryValueDelete.add(pid);
+							
+							if (GenerationConfig.isIncluded(DataType
+									.CATALOG_PROUCT_ENTITY_MEDIA_GALLERY_VALUE)) {
+								builderMediaGalleryValue.add(pid,
+										savedImages.get(url).get(attr.id()),
+										position, url);
+							}
+	
+							if (GenerationConfig.isIncluded(DataType
+									.CATALOG_PRODUCT_ENTTY_MEDIA_GALLERY_VALUE_ENTITY)) {
+								builderMediaGalleryValueToEntity.add(pid,
+										savedImages.get(url).get(attr.id()));
+							}
 						}
-						
-						if (!savedImages.get(url).containsKey(attr.id())) {
-							throw new Exception(url + " not set for attribute: "
-									+ attr.name() + " (" + attr.id() + ")");
-						}
-						
-						builderMediaGalleryValueDelete.add(pid);
-						
-						builderMediaGalleryValue.add(pid,
-								savedImages.get(url).get(attr.id()),
-								position, url);
-
-						builderMediaGalleryValueToEntity.add(pid,
-								savedImages.get(url).get(attr.id()));
+							
 					}
-						
 				}
+
 			}
 		}
 
-		CatalogProductEntityVarchar.flush();
-		builderMediaGalleryValue.done();
-		builderMediaGalleryValueToEntity.done();
+
+		if (GenerationConfig.isIncluded(DataType
+				.CATALOG_PRODUCT_ENTITY_VARCHAR_IMAGES))
+			CatalogProductEntityVarchar.flush();
+
+		if (GenerationConfig.isIncluded(DataType
+				.CATALOG_PROUCT_ENTITY_MEDIA_GALLERY_VALUE) ||
+				GenerationConfig.isIncluded(DataType
+				.CATALOG_PRODUCT_ENTTY_MEDIA_GALLERY_VALUE_ENTITY)) {
+			
+			builderMediaGalleryValueDelete.done();
+
+			if (GenerationConfig.isIncluded(DataType
+					.CATALOG_PROUCT_ENTITY_MEDIA_GALLERY_VALUE))
+				builderMediaGalleryValue.done();
+			
+			if (GenerationConfig.isIncluded(DataType
+					.CATALOG_PRODUCT_ENTTY_MEDIA_GALLERY_VALUE_ENTITY))
+				builderMediaGalleryValueToEntity.done();
+		}
 
 		for (Listing item : items)
 			item.listingProgress.incrementProgress();
@@ -215,7 +262,6 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 	
 	private Map<String, Map<Integer, Long>> loadProductImageCache(String lineupCode, String brandCode) throws JSchException, SQLException {
 		
-		// Map<url, Map<attributeId, valueId>>
 		Map<String, Map<Integer, Long>> images = new HashMap<>();
 		
 		StringBuilder sqlBuilder = new StringBuilder("SELECT * FROM ")

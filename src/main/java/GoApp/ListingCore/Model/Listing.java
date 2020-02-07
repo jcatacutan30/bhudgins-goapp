@@ -49,9 +49,9 @@ public class Listing {
 	 * @param lineup
 	 * @throws Exception
 	 */
-	public Listing(Long designId, Long deviceCaseId, Lineup lineup) throws Exception {
+	public Listing(Design dsn, Long deviceCaseId, Lineup lineup) throws Exception {
 		
-		design = Design.collection.getById(designId);
+		design = dsn;
 		deviceCase = DeviceCase.collection.getById(deviceCaseId);
 		this.lineup = lineup;
 	}
@@ -113,12 +113,10 @@ public class Listing {
 						.getCase().getId();
 				
 				if (design.isApproved(cId)) {
-					Listing child = new Listing(design.getId(), dcId, lineup);
-					children.add(child);
+					children.add(new Listing(design, dcId, lineup));
 				}
 			}
 		}
-		
 		
 		// Filtering 
 		List<Listing> filtered = new ArrayList<>();

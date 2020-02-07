@@ -19,6 +19,7 @@ import GoApp.ListingCore.Entities.Device;
 import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Entities.Mage.Attribute;
+import GoApp.ListingCore.Generation.GenerationConfig.DataType;
 import GoApp.ListingCore.Model.Currency;
 import GoApp.ListingCore.Model.Description;
 import GoApp.ListingCore.Model.Language;
@@ -141,42 +142,61 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 		
 		for (Listing item : items) {
 
-			Lineup lineup = item.getLineup();
-			Brand brand = Brand.collection.getById(lineup.getBrandId());
+			if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_PRICE)) {
+				CatalogProductEntityVarchar.add(item.getProductId(),
+						Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+			}
 
-			Store defaultStore = Store.UK;
-			
-			String title = Title.generate(Brand.collection.getTitle(brand.getId(), defaultStore.getLanguage()),
-					lineup.getTitles(Store.UK.getLanguage()), null, null, null);
-			
-			String urlKey = Title.urlize(title);
-			
-			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
-			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
-			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
-			CatalogProductEntityVarchar.add(item.getProductId(), Attribute.UrlKey, Store.ALL.getId(), urlKey);
-
-			for (Store store : Store.values()) {
-
-				
-				Collection<String> lineupTitles = null;
-				try { lineupTitles = lineup.getTitles(store.getLanguage()); }
-				catch (Exception exc) {
-					
-					JLog.error("No " + store.getLanguage() + " lineup title found for " + lineup.toString()
-							+ System.lineSeparator() + "Using default language.");
-					
-					lineupTitles = lineup.getTitles(Language.DEFAULT);
-				}
-				
-				title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
-						lineupTitles, null, null, null);
-				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.Name, store.getId(), title);
-				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaTitle, store.getId(), title);
-				CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaDescription, store.getId(), title);
+			if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_ETC)) {
+				CatalogProductEntityVarchar.add(item.getProductId(),
+						Attribute.OptionContainer, Store.ALL.getId(), "container2");
+				CatalogProductEntityVarchar.add(item.getProductId(),
+						Attribute.GiftMessage, Store.ALL.getId(), "2");
 			}
 			
 			
+			if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_TITLE)
+					|| GenerationConfig.isIncluded(DataType.CPE_VARCHAR_URL_KEY)) {
+				
+				Lineup lineup = item.getLineup();
+				Brand brand = Brand.collection.getById(lineup.getBrandId());
+				
+				Store defaultStore = Store.UK;
+				
+				String title = Title.generate(Brand.collection.getTitle(brand.getId(), defaultStore.getLanguage()),
+						lineup.getTitles(Store.UK.getLanguage()), null, null, null);
+				
+				if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_URL_KEY)) {
+					
+					String urlKey = Title.urlize(title);
+					CatalogProductEntityVarchar.add(item.getProductId(),
+							Attribute.UrlKey, Store.ALL.getId(), urlKey);
+				}
+				
+				if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_TITLE)) {
+					
+					for (Store store : Store.values()) {
+					
+						Collection<String> lineupTitles = null;
+						try { lineupTitles = lineup.getTitles(store.getLanguage()); }
+						catch (Exception exc) {
+							
+							JLog.error("No " + store.getLanguage() + " lineup title found for " + lineup.toString()
+									+ System.lineSeparator() + "Using default language.");
+							
+							lineupTitles = lineup.getTitles(Language.DEFAULT);
+						}
+							
+						title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
+								lineupTitles, null, null, null);
+						
+						CatalogProductEntityVarchar.add(item.getProductId(), Attribute.Name, store.getId(), title);
+						CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaTitle, store.getId(), title);
+						CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaDescription, store.getId(), title);
+					}
+				}
+			}
+
 			for (Listing child : item.getChildren()) {
 				
 				Design design = child.getDesign();
@@ -184,61 +204,81 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				Case caseType = deviceCase.getCase();
 				Device device = deviceCase.getDevice();
 
-				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
-				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.OptionContainer, Store.ALL.getId(), "container2");
-				CatalogProductEntityVarchar.add(child.getProductId(), Attribute.GiftMessage, Store.ALL.getId(), "2");
-			
-				for (Store store : Store.values()) {
+				if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_PRICE)) {
 					
-					Collection<String> brandTitles = null;
-					try { brandTitles = Brand.collection.getTitle(
-							brand.getId(), store.getLanguage()); }
-					catch (Exception exc) {
-						
-						JLog.error("No " + store.getLanguage() + " brand title found for " + brand.toString()
-								+ System.lineSeparator() + "Using default language.");
-						
-						brandTitles = Brand.collection.getTitle(
-							brand.getId(), Language.DEFAULT);
-					}
-					
-					Collection<String> lineupTitles = null;
-					try { lineupTitles = lineup.getTitles(store.getLanguage()); }
-					catch (Exception exc) {
-						
-						JLog.error("No " + store.getLanguage() + " lineup title found for " + lineup.toString()
-								+ System.lineSeparator() + "Using default language.");
-						
-						lineupTitles = lineup.getTitles(Language.DEFAULT);
-					}
-					
-					Collection<String> designTitles = null;
-					try { designTitles = design.getTitles(store.getLanguage()); }
-					catch (Exception exc) {
-						
-						JLog.error("No " + store.getLanguage() + " design title found for " + design.toString()
-								+ System.lineSeparator() + "Using default language.");
-						
-						designTitles = design.getTitles(Language.DEFAULT);
-					}
-					
-					Collection<String> caseTitles = null;
-					try { caseTitles = Case.collection.getTitle(caseType.getId(), store.getLanguage()); }
-					catch (Exception exc) {
-						
-						JLog.error("No " + store.getLanguage() + " case type title found for " + caseType.toString()
-								+ System.lineSeparator() + "Using default language.");
-						
-						Case.collection.getTitle(caseType.getId(), Language.DEFAULT);
-					}
-					
-					title = Title.generate(brandTitles, lineupTitles, designTitles, caseTitles, device.getName());
+					CatalogProductEntityVarchar.add(child.getProductId(),
+							Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+				}
 
-					CatalogProductEntityVarchar.add(child.getProductId(), Attribute.Name, store.getId(), title);
-//					cpev.add(child.getProductId(), Attribute.MetaTitle, store.getId(), title);
-//					cpev.add(child.getProductId(), Attribute.MetaDescription, store.getId(), title);
+				if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_ETC)) {
 					
-				} // for Store : Store.values()
+					CatalogProductEntityVarchar.add(child.getProductId(),
+							Attribute.OptionContainer, Store.ALL.getId(), "container2");
+					
+					CatalogProductEntityVarchar.add(child.getProductId(),
+							Attribute.GiftMessage, Store.ALL.getId(), "2");
+				}
+
+				
+				
+				if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_TITLE)
+						|| GenerationConfig.isIncluded(DataType.CPE_VARCHAR_URL_KEY)) {
+
+					Lineup lineup = item.getLineup();
+					Brand brand = Brand.collection.getById(lineup.getBrandId());
+					
+					for (Store store : Store.values()) {
+						
+						Collection<String> brandTitles = null;
+						try { brandTitles = Brand.collection.getTitle(
+								brand.getId(), store.getLanguage()); }
+						catch (Exception exc) {
+							
+							JLog.error("No " + store.getLanguage() + " brand title found for " + brand.toString()
+									+ System.lineSeparator() + "Using default language.");
+							
+							brandTitles = Brand.collection.getTitle(
+								brand.getId(), Language.DEFAULT);
+						}
+						
+						Collection<String> lineupTitles = null;
+						try { lineupTitles = lineup.getTitles(store.getLanguage()); }
+						catch (Exception exc) {
+							
+							JLog.error("No " + store.getLanguage() + " lineup title found for " + lineup.toString()
+									+ System.lineSeparator() + "Using default language.");
+							
+							lineupTitles = lineup.getTitles(Language.DEFAULT);
+						}
+						
+						Collection<String> designTitles = null;
+						try { designTitles = design.getTitles(store.getLanguage()); }
+						catch (Exception exc) {
+							
+							JLog.error("No " + store.getLanguage() + " design title found for " + design.toString()
+									+ System.lineSeparator() + "Using default language.");
+							
+							designTitles = design.getTitles(Language.DEFAULT);
+						}
+						
+						Collection<String> caseTitles = null;
+						try { caseTitles = Case.collection.getTitle(caseType.getId(), store.getLanguage()); }
+						catch (Exception exc) {
+							
+							JLog.error("No " + store.getLanguage() + " case type title found for " + caseType.toString()
+									+ System.lineSeparator() + "Using default language.");
+							
+							Case.collection.getTitle(caseType.getId(), Language.DEFAULT);
+						}
+						
+						String title = Title.generate(brandTitles, lineupTitles, designTitles, caseTitles, device.getName());
+	
+						CatalogProductEntityVarchar.add(child.getProductId(), Attribute.Name, store.getId(), title);
+	//					CatalogProductEntityVarchar.add(child.getProductId(), Attribute.MetaTitle, store.getId(), title);
+	//					CatalogProductEntityVarchar.add(child.getProductId(), Attribute.MetaDescription, store.getId(), title);
+						
+					} // for Store : Store.values()
+				}
 				
 			} // for child : item.getChildren()
 			
@@ -249,6 +289,10 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 	
 	private void insertCatalogProductEntityDecimal(Collection<Listing> items) throws Exception {
 		
+		if (!GenerationConfig.isIncluded(DataType.CPE_DECIMAL_PRICE) &&
+				!GenerationConfig.isIncluded(DataType.CPE_DECIMAL_WEIGHT))
+			return;
+			
 		StringBuilder sqlBuilder = new StringBuilder();
 		List<Double> values = new ArrayList<>();
 		
@@ -319,32 +363,38 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				
 				for (Listing child : item.getChildren()) {
 					
-					String childSku = child.getDevice().getCode() + "-"
-							+ child.getLineup().getCode() + "-"  + child.getDesign().getCode();
-
-					Double price = null;
-					
-					try { price = Price.get(currency, child.getDevice().getCase().getId(),
-							child.getDevice().getDevice().getDisplayCategoryId(), brand.priceCategoryId()); }
-					catch (Exception exc) {
-						JLog.error("Cannot find price for " + childSku);
-						throw exc;
+					if (GenerationConfig.isIncluded(DataType.CPE_DECIMAL_PRICE)) {
+						
+						String childSku = child.getDevice().getCode() + "-"
+								+ child.getLineup().getCode() + "-"  + child.getDesign().getCode();
+	
+						Double price = null;
+						
+						try { price = Price.get(currency, child.getDevice().getCase().getId(),
+								child.getDevice().getDevice().getDisplayCategoryId(), brand.priceCategoryId()); }
+						catch (Exception exc) {
+							JLog.error("Cannot find price for " + childSku);
+							throw exc;
+						}
+	
+						builder.add(child.getProductId(), Attribute.Price, store.getId(), price);
+						
+	//					lowestPrice = price;
+						if (price < lowestPrice)
+							lowestPrice = price;
 					}
-					
-					builder.add(child.getProductId(), Attribute.Price, store.getId(), price);
 					
 					if (store == Store.ALL)
 						builder.add(child.getProductId(), Attribute.Weight, store.getId(), 0.1200);
-					
-//					lowestPrice = price;
-					if (price < lowestPrice)
-						lowestPrice = price;
 				}
 
-				builder.add(item.getProductId(), Attribute.Price, store.getId(), lowestPrice);
-				
-				if (store == Store.ALL)
-					builder.add(item.getProductId(), Attribute.Weight, store.getId(), 0.1200);
+				if (GenerationConfig.isIncluded(DataType.CPE_DECIMAL_PRICE))
+					builder.add(item.getProductId(), Attribute.Price, store.getId(), lowestPrice);
+
+				if (GenerationConfig.isIncluded(DataType.CPE_DECIMAL_WEIGHT)) {
+					if (store == Store.ALL)
+						builder.add(item.getProductId(), Attribute.Weight, store.getId(), 0.1200);
+				}
 			}
 		}
 		
@@ -352,6 +402,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 	}
 	
 	private void insertCatalogProductEntityText(Collection<Listing> items) throws NotActiveException, MissingDescriptionException, SQLException, Exception {
+		
+		if (!GenerationConfig.isIncluded(DataType.CPE_TEXT_DESCRIPTION))
+			return;
 		
 		StringBuilder sqlBuilder = new StringBuilder();
 		List<String> values = new ArrayList<>();
@@ -422,6 +475,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 	}
 	
 	private void insertCatalogProductEntityInt(Collection<Listing> items) throws Exception {
+		
+		if (!GenerationConfig.isIncluded(DataType.CPE_INT_ETC))
+			return;
 
 		StringBuilder sqlBuilderCustomInt = new StringBuilder();
 		List<String> valuesCustomInt = new ArrayList<>();
@@ -570,6 +626,11 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 	
 	private void insertCatalogSearchFullText(Collection<Listing> items) throws Exception {
 
+		if (!GenerationConfig.isIncluded(DataType.CS_FULLTEXT_TITLE) &&
+				!GenerationConfig.isIncluded(DataType.CS_FULLTEXT_DESCRIPTION) &&
+				!GenerationConfig.isIncluded(DataType.CS_FULLTEXT_ETC))
+			return;
+		
 		for (Store store : Store.values()) {
 			
 			if (store.getId() == 0)
@@ -642,25 +703,33 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				Lineup lineup = item.getLineup();
 				Brand brand = Brand.collection.getById(lineup.getBrandId());
 
+				Collection<String> lineupTitles = new ArrayList<>();
 				
-				Collection<String> lineupTitles = null;
-				try { lineupTitles = lineup.getTitles(store.getLanguage()); }
-				catch (Exception exc) {
+				
+				String title = "";
+				if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_TITLE)) {
+
+					try { lineupTitles = lineup.getTitles(store.getLanguage()); }
+					catch (Exception exc) {
+						
+						JLog.error("No " + store.getLanguage() + " lineup title found for " + lineup.toString()
+								+ System.lineSeparator() + "Using default language.");
+						
+						lineupTitles = lineup.getTitles(Language.DEFAULT);
+					}
 					
-					JLog.error("No " + store.getLanguage() + " lineup title found for " + lineup.toString()
-							+ System.lineSeparator() + "Using default language.");
-					
-					lineupTitles = lineup.getTitles(Language.DEFAULT);
+					Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
+							lineupTitles, null, null, null);
 				}
 				
-				String title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
-						lineupTitles, null, null, null);
-				
-				Description desc = Description.get(item.getLineup().getBrandId(),
-					Case.collection.getByCodes("HC", "CR").getId(), store.getLanguage());
+				Description desc = null;
+				if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_DESCRIPTION)) {
+					Description.get(item.getLineup().getBrandId(),
+						Case.collection.getByCodes("HC", "CR").getId(), store.getLanguage());
+				}
 				
 				StringBuilder names = new StringBuilder(title);
-				StringBuilder descriptions = new StringBuilder(desc.getDescription());
+				StringBuilder descriptions = new StringBuilder(desc != null ? desc.getDescription() : "");
 				StringBuilder status = new StringBuilder("Enabled");
 				StringBuilder taxClassId = new StringBuilder("Taxable Goods");
 				StringBuilder devices = new StringBuilder();
@@ -676,25 +745,38 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					String childSku = deviceCase.getCode() + "-"
 							+ lineup.getCode() + "-"  + design.getCode();
 					
-					title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
-							lineupTitles, null, null, null);
+					if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_TITLE)) {
+						
+						title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
+								lineupTitles, null, null, null);
+						names.append(" | ").append(title);
+					}
+
+					if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_DESCRIPTION))
+						descriptions.append(" | ").append(childSku);
 					
-					names.append(" | ").append(title);
-					descriptions.append(" | ").append(childSku);
-					status.append(" | ").append("Enabled");
-					taxClassId.append(" | ").append("Taxable Goods");
-					devices.append(" | ").append(device.getName());
-					caseTypes.append(" | ").append(caseType.getName());
+					if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_ETC)) {
+						status.append(" | ").append("Enabled");
+						taxClassId.append(" | ").append("Taxable Goods");
+						devices.append(" | ").append(device.getName());
+						caseTypes.append(" | ").append(caseType.getName());
+					}
 					
 				}
 			
-				builder.add(item.getProductId(), Attribute.Name, names.toString());
-				builder.add(item.getProductId(), Attribute.Sku, lineup.getCode());
-				builder.add(item.getProductId(), Attribute.Description, descriptions.toString());
-				builder.add(item.getProductId(), Attribute.Status, status.toString());
-				builder.add(item.getProductId(), Attribute.TaxClassId, taxClassId.toString());
-				builder.add(item.getProductId(), Attribute.DummyDevice, devices.toString());
-				builder.add(item.getProductId(), Attribute.DummyCaseType, caseTypes.toString());
+				if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_TITLE))
+					builder.add(item.getProductId(), Attribute.Name, names.toString());
+
+				if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_DESCRIPTION))
+					builder.add(item.getProductId(), Attribute.Description, descriptions.toString());
+				
+				if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_ETC)) {
+					builder.add(item.getProductId(), Attribute.Sku, lineup.getCode());
+					builder.add(item.getProductId(), Attribute.Status, status.toString());
+					builder.add(item.getProductId(), Attribute.TaxClassId, taxClassId.toString());
+					builder.add(item.getProductId(), Attribute.DummyDevice, devices.toString());
+					builder.add(item.getProductId(), Attribute.DummyCaseType, caseTypes.toString());
+				}
 			}
 
 			builder.done();

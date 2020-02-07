@@ -16,7 +16,7 @@ public class ListingDataFacilitator extends AbstractFacilitator<Listing> {
 			AbstractCallback<Listing> individualCallback) {
 		
 		super(executor, callback, null);
-		setMaxThreads(2);
+		setMaxThreads(1);
 		this.individualCallback = individualCallback;
 	}
 

@@ -7,6 +7,7 @@ import java.util.Collection;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.DeviceCase;
+import JLog2.JLog;
 
 public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 
@@ -17,6 +18,7 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 			return cache.get(id);
 		
 		getAll();
+		
 		if (cache.containsKey(id))
 			return cache.get(id);
 		

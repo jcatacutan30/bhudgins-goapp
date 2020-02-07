@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import GoApp.Nodes;
 import GoApp.ListingCore.Progress;
@@ -33,6 +34,32 @@ public class Generation {
     private static CatalogProductFacilitator caprofac;
     private static ListingDataFacilitator lidafac;
     private static ImageGalleryFacilitator imgafac;
+    
+    public static void monitor() {
+    	
+    	executor.submit(new Callable<Object>() {
+
+			public Object call() throws Exception {
+    		
+				while (true) {
+					
+			    	JLog.debug("Listing Variation Facilitator");
+			    	livafac.logDetails();
+			
+			    	JLog.debug("Catalog Product Facilitator");
+			    	caprofac.logDetails();
+			
+			    	JLog.debug("Listing Data Facilitator");
+			    	lidafac.logDetails();
+			
+			    	JLog.debug("Image Gallery Facilitator");
+			    	imgafac.logDetails();
+			    	
+			    	TimeUnit.SECONDS.sleep(5);
+				}
+			}
+    	});
+    }
     
 
 	public static void generate(ProgressListener pl) {
@@ -126,6 +153,7 @@ public class Generation {
 				createImageGalleryFacilitator();
 				
 				process();
+				monitor();
 			}
 		});
 	}

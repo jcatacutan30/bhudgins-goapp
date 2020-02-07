@@ -12,12 +12,13 @@ import DataQuery.DataQuery;
 import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Brand;
 import GoApp.ListingCore.Entities.Mage.CatalogProductEntity;
+import GoApp.ListingCore.Generation.GenerationConfig.DataType;
 import GoApp.ListingCore.Model.Listing;
 import GoApp.ListingCore.TableBuilder.AbstractSqlBuilder;
 import GoApp.UserInterface.GoApp;
 import JLog2.JLog;
 import QueueProcess.AbstractFacilitator;
-import QueueProcess.AbstractWorker;
+import QueueProcess.AbstractWorker;;
 
 public class CatalogProductWorker extends AbstractWorker<Listing> {
 
@@ -45,7 +46,9 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 		
 		try {
 			
-			insertCatalogProductEntity(items);
+			if (GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTITY))
+				insertCatalogProductEntity(items);
+			
 			attachProductIds(items);
 			
 			for (Listing item : items)
@@ -57,9 +60,14 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
 					
-//					insertCatalogProductWebsite(items);
-//					insertCatalogProductSuperAttribute(items);
-//					insertCatalogProductSuperAttributeLabel(items);
+					if (GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_WEBSITE))
+						insertCatalogProductWebsite(items);
+					
+					if (GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_SUPER_ATTRIBUTE))
+						insertCatalogProductSuperAttribute(items);
+					
+					if (GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_SUPER_ATTRIBUTE_LABEL))
+						insertCatalogProductSuperAttributeLabel(items);
 					
 					for (Listing item : items)
 						item.listingProgress.incrementProgress();
@@ -71,9 +79,14 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
 					
-//					insertCatalogInventoryStockItem(items);
-//					insertCatalogInventoryStockStatusReplica(items); // INDEX TABLE
-//					insertCatalogInventoryStockStatus(items); // INDEX TABLE
+					if (GenerationConfig.isIncluded(DataType.CATALOG_INVENTORY_STOCK_ITEM))
+						insertCatalogInventoryStockItem(items);
+
+					if (GenerationConfig.isIncluded(DataType.CATALOG_INVENTORY_STOCK_STATUS_REPLICA))
+						insertCatalogInventoryStockStatusReplica(items);
+
+					if (GenerationConfig.isIncluded(DataType.CATALOG_INVENTORY_STOCK_STATUS))
+						insertCatalogInventoryStockStatus(items);
 					
 					for (Listing item : items)
 						item.listingProgress.incrementProgress();
@@ -86,8 +99,11 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
 					
-//					insertCatalogProductSuperLink(items);
-//					insertCatalogProductRelation(items);
+					if (GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_SUPER_LINK))
+						insertCatalogProductSuperLink(items);
+					
+					if (GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_RELATION))
+						insertCatalogProductRelation(items);
 					
 					for (Listing item : items)
 						item.listingProgress.incrementProgress();
@@ -100,7 +116,8 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
 					
-//					insertCatalogCategoryProduct(items);
+					if (GenerationConfig.isIncluded(DataType.CATALOG_CATEGORY_PRODUCT))
+						insertCatalogCategoryProduct(items);
 					
 					for (Listing item : items)
 						item.listingProgress.incrementProgress();
@@ -194,17 +211,27 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			
 			parent.setProductId(skuIds.get(sku));
 			
+			Collection<Listing> forRemoval = new ArrayList<>();
 			for (Listing child : parent.getChildren()) {
 				
 				sku = child.getDevice().getCode() + "-"
 						+ child.getLineup().getCode() + "-" 
 						+ child.getDesign().getCode();
 				
-				if (!skuIds.containsKey(sku))
-					throw new Exception("No product ID for " + sku);
+				if (!skuIds.containsKey(sku)) {
+					if (GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTITY))
+						throw new Exception("No product ID for " + sku);
+					else {
+						forRemoval.add(child);
+						continue;
+					}
+				}
 				
 				child.setProductId(skuIds.get(sku));
 			}
+			
+			for (Listing child : forRemoval)
+				parent.getChildren().remove(child);
 		}
 	}
 	
