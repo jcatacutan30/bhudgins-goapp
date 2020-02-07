@@ -57,9 +57,9 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
 					
-					insertCatalogProductWebsite(items);
-					insertCatalogProductSuperAttribute(items);
-					insertCatalogProductSuperAttributeLabel(items);
+//					insertCatalogProductWebsite(items);
+//					insertCatalogProductSuperAttribute(items);
+//					insertCatalogProductSuperAttributeLabel(items);
 					
 					for (Listing item : items)
 						item.listingProgress.incrementProgress();
@@ -71,23 +71,9 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
 					
-					insertCatalogInventoryStockItem(items);
-					insertCatalogInventoryStockStatusReplica(items); // INDEX TABLE
-					insertCatalogInventoryStockStatus(items); // INDEX TABLE
-					
-					for (Listing item : items)
-						item.listingProgress.incrementProgress();
-					
-					return null;
-				}
-			}));
-			
-
-			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
-				public Object call() throws Exception {
-					
-					insertCatalogProductSuperLink(items);
-					insertCatalogProductRelation(items);
+//					insertCatalogInventoryStockItem(items);
+//					insertCatalogInventoryStockStatusReplica(items); // INDEX TABLE
+//					insertCatalogInventoryStockStatus(items); // INDEX TABLE
 					
 					for (Listing item : items)
 						item.listingProgress.incrementProgress();
@@ -100,7 +86,21 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
 				public Object call() throws Exception {
 					
-					insertCatalogCategoryProduct(items);
+//					insertCatalogProductSuperLink(items);
+//					insertCatalogProductRelation(items);
+					
+					for (Listing item : items)
+						item.listingProgress.incrementProgress();
+					
+					return null;
+				}
+			}));
+			
+
+			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
+				public Object call() throws Exception {
+					
+//					insertCatalogCategoryProduct(items);
 					
 					for (Listing item : items)
 						item.listingProgress.incrementProgress();
@@ -711,8 +711,8 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 				
 				getStringBuilder().append(" SELECT * FROM (")
 				
-						.append("SELECT ").append(item[0]).append(" AS `product_id`,")
-								.append("1 AS `website_id`")
+						.append("SELECT ").append(item[0]).append(" AS `product_id`, ")
+								.append(item[1]).append(" AS `website_id`")
 								
 						.append(" ) AS `tmp`  WHERE NOT EXISTS (")
 							.append(" SELECT * FROM ").append(MageDb.table("catalog_product_website"))
@@ -737,8 +737,14 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 		
 		for (Listing item : items) {
 			
-			for (Listing child : item.getChildren())
-				builder.add(child.getProductId());
+			for (Listing child : item.getChildren()) {
+				builder.add(child.getProductId(), 1);
+				builder.add(child.getProductId(), 2);
+				builder.add(child.getProductId(), 3);
+				builder.add(child.getProductId(), 4);
+				builder.add(child.getProductId(), 5);
+				builder.add(child.getProductId(), 6);
+			}
 			builder.add(item.getProductId());
 		}
 		
