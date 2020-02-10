@@ -1,7 +1,10 @@
 package GoApp.ListingCore.Generation;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
+
 
 public class GenerationConfig {
 	
@@ -54,8 +57,10 @@ public class GenerationConfig {
 	private static Collection<DataType> dataTypes = new ArrayList<>();
 	
 	static {
+		
+		Mode[] modes = new Mode[] { Mode.PRICE, Mode.IMAGE };
 //		setAll();
-		setMode(Mode.IMAGE);
+		setMode(modes);
 	}
 	
 	public static void setAll() {
@@ -100,25 +105,29 @@ public class GenerationConfig {
 		include(DataType.EAV_VARIATION);
 	}
 	
-	public static void setMode(Mode mode) {
+	public static void setMode(Mode[] _modes) {
 		
 		dataTypes.clear();
 		
-		if (mode == Mode.ALL)
-			setAll();
+		List<Mode> modes = Arrays.asList(_modes);
 		
-		else if (mode == Mode.PRICE) {
+		if (modes.contains(Mode.ALL)) {
+			setAll();
+			return;
+		}
+		
+		else if (modes.contains(Mode.PRICE)) {
 			include(DataType.CPE_VARCHAR_PRICE);
 			include(DataType.CPE_DECIMAL_PRICE);
 		}
 		
-		else if (mode == Mode.VARIATION) {
+		else if (modes.contains(Mode.VARIATION)) {
 			include(DataType.CATALOG_PRODUCT_SUPER_LINK);
 			include(DataType.EAV_VARIATION);
 			include(DataType.CATALOG_PRODUCT_RELATION);
 		}
 		
-		else if (mode == Mode.IMAGE) {
+		else if (modes.contains(Mode.IMAGE)) {
 			include(DataType.CATALOG_PRODUCT_ENTITY_MEDIA_GALLERY);
 			include(DataType.CATALOG_PRODUCT_ENTITY_VARCHAR_IMAGES);
 			include(DataType.CATALOG_PROUCT_ENTITY_MEDIA_GALLERY_VALUE);
