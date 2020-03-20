@@ -50,11 +50,7 @@ public abstract class AbstractSqlBuilder<T> {
 	}
 	
 	private void process() throws Exception {
-
-		String log = "SQL size: " + getStringBuilder().toString().getBytes().length
-				+ System.lineSeparator() + getStringBuilder().substring(0, 100) + "...";
 		
-		JLog.debug(log);
 		query();
 		clear();
 	}

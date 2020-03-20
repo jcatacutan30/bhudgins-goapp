@@ -18,7 +18,7 @@ import java.util.HashMap;
  * @version 1.0.0
  */
 public interface TitleCache {
-
+	
 	HashMap<Long, HashMap<Language, Collection<String>>> getTitleCache();
 	
 	/**
@@ -53,6 +53,14 @@ public interface TitleCache {
 	default void addTitle(Long entityId, Long languageId, String title) throws NotActiveException, NullPointerException {
 		addTitle(entityId, Language.byId(languageId), title);
 	}
+	
+	/**
+	 * Get the name of the entity
+	 * @return Returns the name of entity
+	 */
+	default String getEntityName() {
+		return "entity";
+	}
 
 	/**
 	 * Fetches all applicable title from a cache specified entityId and locale
@@ -74,7 +82,7 @@ public interface TitleCache {
 	default HashMap<Language, Collection<String>> getTitles(Long entityId) throws NoSuchObjectException  {
 
 		if (!getTitleCache().containsKey(entityId))
-			throw new NoSuchObjectException("Title for " + entityId + " was not found");
+			throw new NoSuchObjectException("Title for " + getEntityName() + ": " + entityId + " was not found");
 		
 		return getTitleCache().get(entityId);
 	}
@@ -91,7 +99,7 @@ public interface TitleCache {
 		HashMap<Language, Collection<String>> entityTitles = getTitles(entityId);
 		
 		if (!entityTitles.containsKey(lang))
-			throw new NoSuchObjectException("Title for " + entityId + " was not found");
+			throw new NoSuchObjectException("Title for " + getEntityName() + ": " + entityId + " was not found");
 		
 		return entityTitles.get(lang);
 	}

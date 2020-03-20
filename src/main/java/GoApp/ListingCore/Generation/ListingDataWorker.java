@@ -18,7 +18,8 @@ import GoApp.ListingCore.Entities.Design;
 import GoApp.ListingCore.Entities.Device;
 import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
-import GoApp.ListingCore.Entities.Mage.Attribute;
+import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
+import GoApp.ListingCore.Entities.Mage.LineupAttribute;
 import GoApp.ListingCore.Generation.GenerationConfig.DataType;
 import GoApp.ListingCore.Model.Currency;
 import GoApp.ListingCore.Model.Description;
@@ -107,17 +108,17 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				}
 			}));
 			
-			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
-				public Object call() throws Exception {
-					
-					insertCatalogSearchFullText(items);
-					
-					for (Listing item : items)
-						item.listingProgress.incrementProgress();
-					
-					return null;
-				}
-			}));
+//			futures.add(GoApp.getExecutor().submit(new Callable<Object>() {
+//				public Object call() throws Exception {
+//					
+//					insertCatalogSearchFullText(items);
+//					
+//					for (Listing item : items)
+//						item.listingProgress.incrementProgress();
+//					
+//					return null;
+//				}
+//			}));
 
 			boolean isDone = false;
 			while (!isDone) {
@@ -144,14 +145,14 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 
 			if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_PRICE)) {
 				CatalogProductEntityVarchar.add(item.getProductId(),
-						Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+						CatalogProductAttribute.getId("msrp_display_actual_price_type"), Store.ALL.getId(), "0");
 			}
 
 			if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_ETC)) {
 				CatalogProductEntityVarchar.add(item.getProductId(),
-						Attribute.OptionContainer, Store.ALL.getId(), "container2");
+						CatalogProductAttribute.getId("options_container"), Store.ALL.getId(), "container2");
 				CatalogProductEntityVarchar.add(item.getProductId(),
-						Attribute.GiftMessage, Store.ALL.getId(), "2");
+						CatalogProductAttribute.getId("gift_message_available"), Store.ALL.getId(), "2");
 			}
 			
 			
@@ -170,7 +171,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					
 					String urlKey = Title.urlize(title);
 					CatalogProductEntityVarchar.add(item.getProductId(),
-							Attribute.UrlKey, Store.ALL.getId(), urlKey);
+							CatalogProductAttribute.getId("url_key"), Store.ALL.getId(), urlKey);
 				}
 				
 				if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_TITLE)) {
@@ -190,9 +191,9 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 						title = Title.generate(Brand.collection.getTitle(brand.getId(), store.getLanguage()),
 								lineupTitles, null, null, null);
 						
-						CatalogProductEntityVarchar.add(item.getProductId(), Attribute.Name, store.getId(), title);
-						CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaTitle, store.getId(), title);
-						CatalogProductEntityVarchar.add(item.getProductId(), Attribute.MetaDescription, store.getId(), title);
+						CatalogProductEntityVarchar.add(item.getProductId(), CatalogProductAttribute.getId("name"), store.getId(), title);
+						CatalogProductEntityVarchar.add(item.getProductId(), CatalogProductAttribute.getId("meta_title"), store.getId(), title);
+						CatalogProductEntityVarchar.add(item.getProductId(), CatalogProductAttribute.getId("meta_description"), store.getId(), title);
 					}
 				}
 			}
@@ -207,16 +208,16 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_PRICE)) {
 					
 					CatalogProductEntityVarchar.add(child.getProductId(),
-							Attribute.MsrpDisplayActualPrice, Store.ALL.getId(), "0");
+							CatalogProductAttribute.getId("msrp_display_actual_price_type"), Store.ALL.getId(), "0");
 				}
 
 				if (GenerationConfig.isIncluded(DataType.CPE_VARCHAR_ETC)) {
 					
 					CatalogProductEntityVarchar.add(child.getProductId(),
-							Attribute.OptionContainer, Store.ALL.getId(), "container2");
+							CatalogProductAttribute.getId("options_container"), Store.ALL.getId(), "container2");
 					
 					CatalogProductEntityVarchar.add(child.getProductId(),
-							Attribute.GiftMessage, Store.ALL.getId(), "2");
+							CatalogProductAttribute.getId("gift_message_available"), Store.ALL.getId(), "2");
 				}
 
 				
@@ -273,7 +274,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 						
 						String title = Title.generate(brandTitles, lineupTitles, designTitles, caseTitles, device.getName());
 	
-						CatalogProductEntityVarchar.add(child.getProductId(), Attribute.Name, store.getId(), title);
+						CatalogProductEntityVarchar.add(child.getProductId(), CatalogProductAttribute.getId("name"), store.getId(), title);
 	//					CatalogProductEntityVarchar.add(child.getProductId(), Attribute.MetaTitle, store.getId(), title);
 	//					CatalogProductEntityVarchar.add(child.getProductId(), Attribute.MetaDescription, store.getId(), title);
 						
@@ -316,13 +317,13 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			protected Double addItem(Object... item) throws Exception {
 				
 				Long pid = (Long) item[0];
-				Attribute attr = (Attribute) item[1];
+				Long attrId = (Long) item[1];
 				int storeId = (int) item[2];
 				Double value = (Double) item[3];
 
 				getStringBuilder()
 					.append(" (")
-						.append(attr).append(", ")
+						.append(attrId).append(", ")
 						.append(storeId).append(", ")
 						.append(pid).append(", ?")
 					.append("),");
@@ -377,7 +378,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 							throw exc;
 						}
 	
-						builder.add(child.getProductId(), Attribute.Price, store.getId(), price);
+						builder.add(child.getProductId(), CatalogProductAttribute.getId("price"), store.getId(), price);
 						
 	//					lowestPrice = price;
 						if (price < lowestPrice)
@@ -385,15 +386,15 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					}
 					
 					if (store == Store.ALL)
-						builder.add(child.getProductId(), Attribute.Weight, store.getId(), 0.1200);
+						builder.add(child.getProductId(), CatalogProductAttribute.getId("weight"), store.getId(), 0.1200);
 				}
 
 				if (GenerationConfig.isIncluded(DataType.CPE_DECIMAL_PRICE))
-					builder.add(item.getProductId(), Attribute.Price, store.getId(), lowestPrice);
+					builder.add(item.getProductId(), CatalogProductAttribute.getId("price"), store.getId(), lowestPrice);
 
 				if (GenerationConfig.isIncluded(DataType.CPE_DECIMAL_WEIGHT)) {
 					if (store == Store.ALL)
-						builder.add(item.getProductId(), Attribute.Weight, store.getId(), 0.1200);
+						builder.add(item.getProductId(), CatalogProductAttribute.getId("weight"), store.getId(), 0.1200);
 				}
 			}
 		}
@@ -430,13 +431,13 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			protected String addItem(Object... item) throws Exception {
 				
 				Long pid = (Long) item[0];
-				Attribute attr = (Attribute) item[1];
+				Long attrId = (Long) item[1];
 				int storeId = (int) item[2];
 				String value = (String) item[3];
 
 				getStringBuilder()
 					.append(" (")
-						.append(attr).append(", ")
+						.append(attrId).append(", ")
 						.append(storeId).append(", ")
 						.append(pid).append(", ?")
 					.append("),");
@@ -466,7 +467,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				Description desc = Description.get(item.getLineup().getBrandId(),
 					Case.collection.getByCodes("HC", "CR").getId(), store.getLanguage());
 			
-				builder.add(item.getProductId(), Attribute.Description,
+				builder.add(item.getProductId(), CatalogProductAttribute.getId("description"),
 						store.getId(), desc.getDescription());
 			}
 		}
@@ -502,24 +503,20 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			protected String addItem(Object... item) throws Exception {
 				
 				Long pid = (Long) item[0];
-				String attrCode = (String) item[1];
+				Long attrId = (Long) item[1];
 				String attrValue = (String) item[2];
 				
 				getStringBuilder()
 					.append(" (")
-						.append("(SELECT `attribute_id` FROM ").append(MageDb.table("eav_attribute"))
-							.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
-							.append(" AND `entity_type_id` = 4), ")
+						.append(attrId).append(", ")
 						.append("0, ").append(pid).append(", ")
-						.append("(SELECT `option_id` FROM ").append(MageDb.table("eav_attribute"))
-							.append(" LEFT JOIN ").append(MageDb.table("eav_attribute_option"))
-								.append(" USING (`attribute_id`)")
+						.append("(SELECT `option_id` FROM ").append(MageDb.table("eav_attribute_option"))
 							.append(" LEFT JOIN ").append(MageDb.table("eav_attribute_option_value"))
 								.append(" USING (`option_id`)")
-							.append(" WHERE `attribute_code` = '").append(attrCode).append("'")
+							.append(" WHERE `attribute_id` = ").append(attrId)
 								.append(" AND `value` = '").append(attrValue)
-								.append(" LIMIT 1")
-						.append("')")
+							.append("' LIMIT 1")
+						.append(")")
 					.append("),");
 				
 				return null;
@@ -533,9 +530,10 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					.append(" ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
 				
 				try {
-				DataQuery dq = MageDb.getDQ();
-				dq.dataQuery(getStringBuilder().toString());
-				dq.close();}
+					DataQuery dq = MageDb.getDQ();
+					dq.dataQuery(getStringBuilder().toString());
+					dq.close();
+				}
 				catch (Exception exc) {
 					JLog.debug(getStringBuilder().toString());
 					throw exc;
@@ -569,13 +567,13 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			protected Integer addItem(Object... item) throws Exception {
 				
 				Long pid = (Long) item[0];
-				Attribute attr = (Attribute) item[1];
+				Long attrId = (Long) item[1];
 				int storeId = (int) item[2];
 				int value = Integer.parseInt(item[3].toString());
 
 				getStringBuilder()
 					.append(" (")
-						.append(attr).append(", ")
+						.append(attrId).append(", ")
 						.append(storeId).append(", ")
 						.append(pid).append(", ?")
 					.append("),");
@@ -600,23 +598,34 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 		
 		for (Listing item : items) {
 			
-			String designsAttribCode = "designs_" + item.getLineup().getCode().toLowerCase();
 			
-			builderInt.add(item.getProductId(), Attribute.Status, 0, 1);
-			builderInt.add(item.getProductId(), Attribute.Visibility, 0, 4);
-			builderInt.add(item.getProductId(), Attribute.QuantityAndStockStatus, 0, 1);
-			builderInt.add(item.getProductId(), Attribute.TaxClassId, 0, 2);
+			String designsAttribCode = LineupAttribute.getLineupAttributeCode(item.getLineup().getCode());
+			
+			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("status"), 0, 1);
+			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("visibility"), 0, 2);
+			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("quantity_and_stock_status"), 0, 1);
+			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("tax_class_id"), 0, 2);
+			
+			/*
+			 * Add Sports here
+			 */
 			
 			for (Listing child : item.getChildren()) {
 				
-				builderInt.add(child.getProductId(), Attribute.Status, 0, 1);
-				builderInt.add(child.getProductId(), Attribute.Visibility, 0, 1);
-				builderInt.add(child.getProductId(), Attribute.QuantityAndStockStatus, 0, 1);
-				builderInt.add(child.getProductId(), Attribute.TaxClassId, 0, 2);
+				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("status"), 0, 1);
+				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("visibility"), 0, 3);
+				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("quantity_and_stock_status"), 0, 1);
+				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("tax_class_id"), 0, 2);
 				
-				builderCustomInt.add(child.getProductId(), Attribute.DummyDevice.code(), child.getDevice().getDevice().getCode());
-				builderCustomInt.add(child.getProductId(), Attribute.DummyCaseType.code(), child.getDevice().getCase().getCode());
-				builderCustomInt.add(child.getProductId(), designsAttribCode, child.getDesign().getCode());
+				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId("device"), child.getDevice().getDevice().getCode());
+				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId("case_type"), child.getDevice().getCase().getCode());
+				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId(designsAttribCode), child.getDesign().getCode());
+				
+				/*
+				 * Add Sports, Device Brand here
+				 */
+				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId("device_brand"),
+						child.getDevice().getDevice().getBrand().toLowerCase());
 			}
 		}
 		
@@ -662,23 +671,23 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				protected String addItem(Object... item) {
 					
 					Long pid = (Long) item[0];
-					Attribute attribute = (Attribute) item[1];
+					Long attrId = (Long) item[1];
 					String dataIndex = (String) item[2];
 
-					String attr = Integer.toString(attribute.id());
-					if (attribute.equals(Attribute.DummyDevice)
-							|| attribute.equals(Attribute.DummyCaseType)) {
-						
-						attr = new StringBuilder("(SELECT `attribute_id` FROM ")
-								.append(MageDb.table("eav_attribute"))
-								.append(" WHERE `attribute_code` = '")
-								.append(attribute.code()).append("')") .toString();
-					}
+//					String attr = Integer.toString(attrId);
+//					if (attribute.equals(Attribute.Device)
+//							|| attribute.equals(Attribute.CaseType)) {
+//						
+//						attr = new StringBuilder("(SELECT `attribute_id` FROM ")
+//								.append(MageDb.table("eav_attribute"))
+//								.append(" WHERE `attribute_code` = '")
+//								.append(attribute.code()).append("')") .toString();
+//					}
 
 					getStringBuilder()
 						.append(" (")
 							.append(pid).append(", ")
-							.append(attr).append(", ?")
+							.append(attrId).append(", ?")
 						.append("),");
 				
 					return dataIndex;
@@ -765,17 +774,17 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				}
 			
 				if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_TITLE))
-					builder.add(item.getProductId(), Attribute.Name, names.toString());
+					builder.add(item.getProductId(), CatalogProductAttribute.getId("name"), names.toString());
 
 				if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_DESCRIPTION))
-					builder.add(item.getProductId(), Attribute.Description, descriptions.toString());
+					builder.add(item.getProductId(), CatalogProductAttribute.getId("description"), descriptions.toString());
 				
 				if (GenerationConfig.isIncluded(DataType.CS_FULLTEXT_ETC)) {
-					builder.add(item.getProductId(), Attribute.Sku, lineup.getCode());
-					builder.add(item.getProductId(), Attribute.Status, status.toString());
-					builder.add(item.getProductId(), Attribute.TaxClassId, taxClassId.toString());
-					builder.add(item.getProductId(), Attribute.DummyDevice, devices.toString());
-					builder.add(item.getProductId(), Attribute.DummyCaseType, caseTypes.toString());
+					builder.add(item.getProductId(), CatalogProductAttribute.getId("sku"), lineup.getCode());
+					builder.add(item.getProductId(), CatalogProductAttribute.getId("status"), status.toString());
+					builder.add(item.getProductId(), CatalogProductAttribute.getId("tax_class_id"), taxClassId.toString());
+					builder.add(item.getProductId(), CatalogProductAttribute.getId("device"), devices.toString());
+					builder.add(item.getProductId(), CatalogProductAttribute.getId("case_type"), caseTypes.toString());
 				}
 			}
 

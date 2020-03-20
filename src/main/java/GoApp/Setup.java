@@ -51,7 +51,7 @@ public class Setup {
 		prepareConfigurationFile();
 		prepareDirectories();
 		prepareExternalDatabase();
-		startSSHTunnel();
+//		startSSHTunnel();
 		prepareExternalDatabase2();
 	}
 	

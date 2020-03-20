@@ -43,10 +43,18 @@ public abstract class AbstractEntityCollection<T extends AbstractEntity> {
 		cache.clear();
 	}
 	
-	private Collection<T> query(String sql) throws Exception {
+	protected DataQuery getConnection() throws Exception {
 		
 		DataQuery dq = new DataQuery(Configuration.getString("database.local.host"),
-				Configuration.getString("database.local.user"), Configuration.getString("database.local.password"));
+				Configuration.getString("database.local.user"),
+				Configuration.getString("database.local.password"));
+		dq.setTimeout(30);
+		return dq;
+	}
+	
+	private Collection<T> query(String sql) throws Exception {
+		
+		DataQuery dq = getConnection();
 		
 		HashMap<Long, T> items = new HashMap<>();
 			

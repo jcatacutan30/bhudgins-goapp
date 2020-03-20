@@ -2,38 +2,145 @@ package GoApp.ListingCore.Generation;
 
 import java.io.File;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import DataQuery.DataQuery;
 import GoApp.Configuration;
 import GoApp.ListingCore.Entities.Brand;
 import GoApp.ListingCore.Entities.Case;
 import GoApp.ListingCore.Entities.Design;
 import GoApp.ListingCore.Entities.Device;
+import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
+import GoApp.ListingCore.Model.Listing;
 
 public class Image {
 	
 	private static final String imageBaseUrl = "/";
 	private static final String staticImageBaseUrl = "/staticimages/features/";
-
-	public static HashMap<Integer, String> get(Brand brand, Lineup lineup) throws Exception {
+	
+	private static DeviceCase getMainDeviceCase(Collection<DeviceCase> deviceCases,
+			List<String> preferredCase, List<String> preferredDevice) throws Exception {
 		
+		for (String pci : preferredCase) {
+			for (String pdi : preferredDevice) {
+				
+				if (deviceCases.stream().filter(dc -> dc.getDevice().getCode().equalsIgnoreCase(pdi)
+						&& dc.getCase().getCode().equalsIgnoreCase(pci)).count() > 0) {
+					return deviceCases.stream().filter(dc -> dc.getDevice().getCode().equalsIgnoreCase(pdi)
+							&& dc.getCase().getCode().equalsIgnoreCase(pci)).findFirst().get();
+				}
+			}
+		}
+		
+		return deviceCases.stream().findAny().get();
+	}
+	
+	private static DeviceCase getStaticDeviceCase(Collection<DeviceCase> deviceCases,
+			List<String> preferredCase, List<String> preferredDevice) throws Exception {
+		
+		for (String pci : preferredCase) {
+			for (String pdi : preferredDevice) {
+				
+				if (deviceCases.stream().filter(dc -> dc.getDevice().getCode().equalsIgnoreCase(pdi)
+						&& dc.getCase().getCode().equalsIgnoreCase(pci)).count() > 0) {
+					return deviceCases.stream().filter(dc -> dc.getDevice().getCode().equalsIgnoreCase(pdi)
+							&& dc.getCase().getCode().equalsIgnoreCase(pci)).findFirst().get();
+				}
+			}
+		}
+		
+		return deviceCases.stream().findAny().get();
+	}
+	
+	/*
+	 * Get Available Static & Main DeviceCase
+	 *  
+	 */
+	private static Map<String, Collection<DeviceCase>> getASMDC(Brand brand, Lineup lineup) throws Exception {
+		
+		StringBuilder sql = new StringBuilder("SELECT `ProductColorID`, `MainUnitID`, `StaticUnitID`")
+				.append(" FROM `headcase`.`tblDesignProductAvailability` AS `dpa`")
+				.append(" LEFT JOIN `headcase`.`tblDesigns` AS `dsn` USING (`DesignID`)")
+				.append(" LEFT JOIN `headcase`.`tblLineups` AS `lnp` USING (`LineupID`)")
+				.append(" LEFT JOIN `cfxb2b_db`.`lineups_brand` AS `lnpBrn` USING (`LineupID`)")
+				.append(" LEFT JOIN `cfxb2b_db`.`unit_groups` AS `untGrp` USING (`ProductColorID`)")
+				.append(" WHERE `DesignStatus` = 1 AND `LineupStatus` = 1")
+				.append(" AND (`IsApproved` = 1 OR `BrandID` IN (SELECT `BrandID` FROM `cfxb2b_db`.`brands` WHERE `Name` LIKE 'Head%'))")
+				.append(" AND (`LineupID` = ").append(lineup.getId()).append(" OR `BrandID` = ").append(brand.getId()).append(")")
+				.append(" AND `StaticUnitID` IS NOT NULL GROUP BY `untGrp`.`GroupID`;");
+		
+		
+		DataQuery dq = new DataQuery(
+				Configuration.getString("database.local.host"),
+				Configuration.getString("database.local.user"),
+				Configuration.getString("database.local.password"));
+		
+		dq.query(sql.toString());
+		
+		Collection<String> data = new ArrayList<>();
+		
+		while (dq.next()) {
+			data.add(dq.getString("ProductColorID")
+				+ "-" + dq.getString("StaticUnitID")
+				+ "-" + dq.getString("MainUnitID"));
+		}
+		
+		dq.close();
+
+		Map<String, Collection<DeviceCase>> asmdc = new HashMap<>();
+		asmdc.put("static", new ArrayList<>());
+		asmdc.put("main", new ArrayList<>());
+		
+		for (String d : data) {
+			
+			String[] tmp = d.split("-");
+			Long cid = Long.parseLong(tmp[0]);
+			Long sdid = Long.parseLong(tmp[1]);
+			Long mdid = Long.parseLong(tmp[2]);
+			
+			asmdc.get("static").addAll(DeviceCase.collection
+					.getByCaseAndDevice(cid, sdid));
+			
+			asmdc.get("main").addAll(DeviceCase.collection
+					.getByCaseAndDevice(cid, mdid));
+		}
+		
+		return asmdc;
+	}
+
+	public static HashMap<Integer, String> get(Brand brand, Lineup lineup,
+			Collection<Listing> children) throws Exception {
+		
+		List<String> preferredCaseImage = Arrays
+				.asList(new String[] { "HC", "HTPCR" });
+		
+		List<String> preferredDeviceImage = Arrays
+				.asList(new String[] { "IPH11", "IPHX", "IPH6" });
+		
+		Map<String, Collection<DeviceCase>> asmdc = getASMDC(brand, lineup);
+		
+		DeviceCase staticDeviceCase = getStaticDeviceCase(asmdc.get("static"),
+				preferredCaseImage, preferredDeviceImage);
+		
+		Case staticCase = staticDeviceCase.getCase();
+		Device staticDevice = staticDeviceCase.getDevice();
+
 		HashMap<Integer, String> imageUrls = new HashMap<>();
 		
-		Case defaultCase = Case.collection.getByCodes(
-				Configuration.getString("images.default_case_type"),
-				Configuration.getString("images.default_case_color"));
-		
-		Device defaultDevice = Device.collection.getByCode(
-				Configuration.getString("images.default_device"));
-		
 		imageUrls.put(1, imageBaseUrl + Paths.get(lineup.getCode(),
-				Paths.get(defaultCase.getTypeCode(), defaultCase.getColorCode(),
-				defaultDevice.getCode(), "2.jpg").toString().replace(File.separator, "-"))
+				Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(),
+				staticDevice.getCode(), "2.jpg").toString().replace(File.separator, "-"))
 				.toString().replace(File.separator, "/"));
 		
 		imageUrls.put(2, imageBaseUrl + Paths.get(lineup.getCode(),
-				Paths.get(defaultCase.getTypeCode(), defaultCase.getColorCode(), 
-				defaultDevice.getCode(), "2A.jpg").toString().replace(File.separator, "-"))
+				Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(), 
+				staticDevice.getCode(), "2A.jpg").toString().replace(File.separator, "-"))
 				.toString().replace(File.separator, "/"));
 		
 
@@ -43,11 +150,11 @@ public class Image {
 			Brand.collection.getById(brand.getFeaturePhotoBrandId());
 		
 		int ctr = 1;
-		for (; ctr <= defaultCase.getfeatureImageCount(); ctr++) {
+		for (; ctr <= staticCase.getfeatureImageCount(); ctr++) {
 			
 			imageUrls.put((2+ctr), staticImageBaseUrl + Paths.get(fpBrand.getCode().toLowerCase(),
-					Paths.get(defaultCase.getTypeCode(), defaultCase.getColorCode(), 
-					defaultDevice.getCode(), ctr + "-EN.jpg").toString().replace(File.separator, "-"))
+					Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(), 
+					staticDevice.getCode(), ctr + "-EN.jpg").toString().replace(File.separator, "-"))
 					.toString().replace(File.separator, "/"));
 		}
 		
@@ -59,22 +166,35 @@ public class Image {
 	}
 	
 	public static HashMap<Integer, String> get(Design design, Case cse, Device device) throws Exception {
+
+		Lineup lineup = Lineup.collection.getById(design.getLineupId());
+		Brand brand = Brand.collection.getById(lineup.getBrandId());
+		
+		Map<String, Collection<DeviceCase>> asmdc = getASMDC(brand, lineup);
+		
+		List<String> preferredCaseImage = Arrays
+				.asList(new String[] { cse.getCode() });
+		
+		List<String> preferredDeviceImage = Arrays
+				.asList(new String[] { device.getCode(), "IPH11", "IPHX", "IPH6" });
+		
+		DeviceCase mainDeviceCase = getStaticDeviceCase(asmdc.get("main"),
+				preferredCaseImage, preferredDeviceImage);
+		
+		Case mainCase = mainDeviceCase.getCase();
+		Device mainDevice = mainDeviceCase.getDevice();
 		
 		HashMap<Integer, String> imageUrls = new HashMap<>();
-		
-		Device defaultDevice = Device.collection.getByCode(
-				Configuration.getString("images.default_device"));
-		
-		Lineup lineup = Lineup.collection.getById(design.getLineupId());
 		
 		imageUrls.put(1, imageBaseUrl + Paths.get(lineup.getCode(), design.getCode(),
 				Paths.get(cse.getTypeCode(), cse.getColorCode(),
 						device.getCode(), "1.jpg").toString().replace(File.separator, "-"))
 				.toString().replace(File.separator, "/"));
 		
+		
 		imageUrls.put(2, imageBaseUrl + Paths.get(lineup.getCode(), design.getCode(),
-				Paths.get(cse.getTypeCode(), cse.getColorCode(),
-						defaultDevice.getCode(), "2-EN.jpg").toString().replace(File.separator, "-"))
+				Paths.get(mainCase.getTypeCode(), mainCase.getColorCode(),
+						mainDevice.getCode(), "2-EN.jpg").toString().replace(File.separator, "-"))
 				.toString().replace(File.separator, "/"));
 		
 		return imageUrls;

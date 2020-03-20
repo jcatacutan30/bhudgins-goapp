@@ -5,7 +5,6 @@ import java.util.List;
 
 import DataQuery.DataQuery;
 import GoApp.MageDb;
-import GoApp.ListingCore.Entities.Mage.Attribute;
 import JLog2.JLog;
 
 public class CatalogProductEntityVarchar {
@@ -35,13 +34,13 @@ public class CatalogProductEntityVarchar {
 		protected String addItem(Object... item) throws Exception {
 			
 			Long pid = (Long) item[0];
-			Attribute attr = (Attribute) item[1];
+			Long attrId = (Long) item[1];
 			int storeId = (int) item[2];
 			String value = (String) item[3];
 
 			getStringBuilder()
 				.append(" (")
-					.append(attr.id()).append(", ")
+					.append(attrId).append(", ")
 					.append(storeId).append(", ")
 					.append(pid).append(", ?")
 				.append("),");
@@ -69,11 +68,11 @@ public class CatalogProductEntityVarchar {
 		
 	};
 	
-	public static synchronized void add(Long productId, Attribute attribute, 
+	public static synchronized void add(Long productId, Long attrId, 
 			int storeId, String value) throws Exception {
 			
 		synchronized(builderLock) {
-			builder.add(productId, attribute,
+			builder.add(productId, attrId,
 					storeId, value);
 		}
 	}

@@ -6,7 +6,6 @@ import java.util.Arrays;
 import java.util.Collection;
 
 import DataQuery.DataQuery;
-import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
 
 public class LineupCollection extends AbstractEntityCollection<Lineup> {

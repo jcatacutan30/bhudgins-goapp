@@ -73,10 +73,10 @@ public class Listing {
 		 * 1 - Full Lineup
 		 * 2 - Variations
 		 * 5 - CatalogProduct
-		 * 5 - Data
+		 * 4 - Data
 		 * 2 - Images
 		 */
-		listingProgress.incrementTotal(15);
+		listingProgress.incrementTotal(14);
 		
 	}
 	

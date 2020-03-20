@@ -58,9 +58,9 @@ public class GenerationConfig {
 	
 	static {
 		
-		Mode[] modes = new Mode[] { Mode.PRICE, Mode.IMAGE };
-//		setAll();
-		setMode(modes);
+//		Mode[] modes = new Mode[] { Mode.PRICE, Mode.IMAGE };
+		setAll();
+//		setMode(modes);
 	}
 	
 	public static void setAll() {

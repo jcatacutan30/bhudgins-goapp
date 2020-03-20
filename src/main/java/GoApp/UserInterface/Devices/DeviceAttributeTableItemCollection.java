@@ -1,0 +1,132 @@
+package GoApp.UserInterface.Devices;
+
+import java.sql.SQLException;
+import java.util.Collection;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import com.jcraft.jsch.JSchException;
+
+import DataQuery.DataQuery;
+import GoApp.MageDb;
+import GoApp.ListingCore.Entities.Device;
+import GoApp.ListingCore.Entities.Collection.AbstractEntityCollection;
+import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
+import GoApp.ListingCore.Model.Store;
+import JLog2.JLog;
+
+public class DeviceAttributeTableItemCollection
+		extends AbstractEntityCollection<DeviceAttributeTableItem> {
+
+	private AtomicBoolean _preloaded = new AtomicBoolean();
+	
+	private void preload() throws Exception {
+		
+		if (_preloaded.get())
+			return;
+		_preloaded.set(true);;
+		
+		for (Device device : Device.collection.getAll()) {
+
+			DeviceAttributeTableItem itm = new DeviceAttributeTableItem(device, 0L, 0L);
+			cache.put(device.getId(), itm);
+		}
+
+		getAll();
+	}
+	
+	@Override
+	protected DataQuery getConnection()
+			throws JSchException {
+		DataQuery dq = MageDb.getDQ();
+		dq.setTimeout(60);
+		return dq;
+	}
+	
+	public DeviceAttributeTableItem getByOptionId(Long id) throws Exception {
+		
+		preload();
+		
+		if (cache.values().stream().filter(dati ->
+				dati.getOptionId().equals(id)).findAny().isEmpty()) {
+			
+			throw new Exception("DeviceAttributeTableItem with optionId - "
+					+ id + " was not found");
+		}
+		
+		return cache.values().stream().filter(dati ->
+			dati.getOptionId().equals(id)).findAny().get();
+	}
+	
+	@Override
+	public DeviceAttributeTableItem getById(Long id) throws Exception {
+		
+		preload();
+		
+		if (!cache.containsKey(id))
+			throw new Exception("Device - " + id + " - was not found");
+		
+		return cache.get(id);
+	}
+
+	/*
+	 * Override function to preload
+	 * local devices first
+	 * 
+	 */
+	@Override
+	protected Collection<DeviceAttributeTableItem>
+			get (Collection<String> wheres) throws Exception {
+		throw new Exception("get() is not applicable");
+	}
+
+	@Override
+	public Collection<DeviceAttributeTableItem> getAll() throws Exception {
+		super.get(null);
+		return cache.values();
+	}
+
+	@Override
+	protected String getSql(Collection<String> wheres) {
+		
+		Long deviceAttributeId = null;
+		
+		try { deviceAttributeId = CatalogProductAttribute.getId("device"); }
+		catch (Exception exc) { JLog.printStackTrace(exc); return null; }
+		
+		return "SELECT `option_id`, `store_id`, `value_id`, `value`"
+				+ " FROM " + MageDb.table("eav_attribute_option_value")
+				+ " LEFT JOIN " + MageDb.table("eav_attribute_option")
+					+ " USING (`option_id`)"
+				+ " WHERE `attribute_id` = " + deviceAttributeId
+				+ " ORDER BY `store_id`";
+	}
+
+	@Override
+	protected void processData(DataQuery dq) throws Exception {
+
+	}
+
+	@Override
+	protected DeviceAttributeTableItem objectify(DataQuery dq) throws SQLException, Exception {
+		
+		Long optionId = dq.getLong("option_id");
+		Long valueId = dq.getLong("value_id");
+		Store store = Store.getById(dq.getInt("store_id"));
+		
+		if (store == Store.ALL) {
+			
+			Device device = Device.collection
+					.getByCode(dq.getString("value"));
+			
+			DeviceAttributeTableItem dati = getById(device.getId());
+			dati.setIds(optionId, valueId);
+			return dati;
+		}
+		
+		DeviceAttributeTableItem itm = getByOptionId(optionId);
+		itm.addValue(valueId, dq.getString("value"), store);
+		
+		return itm;
+	}
+
+}

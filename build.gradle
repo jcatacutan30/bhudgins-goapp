@@ -48,11 +48,11 @@ dependencies {
 	compile 'com.google.code.gson:gson:2.8.5'
 	extraLibs 'com.google.code.gson:gson:2.8.5'
 	
-	compile 'org.apache.commons:commons-csv:1.5'
-	extraLibs 'org.apache.commons:commons-csv:1.5'
-	
 	// https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api
 	testImplementation('org.junit.jupiter:junit-jupiter:5.5.2')
+	
+	compile 'org.apache.commons:commons-csv:1.5'
+	extraLibs 'org.apache.commons:commons-csv:1.5'
 	
     
     configurations.compile.extendsFrom(configurations.extraLibs)

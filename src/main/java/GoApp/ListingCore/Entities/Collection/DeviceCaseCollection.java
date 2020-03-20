@@ -4,10 +4,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.DeviceCase;
-import JLog2.JLog;
 
 public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 
@@ -32,6 +32,22 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 		
 		return new ArrayList<>(items).get(0);
 	}
+
+	public Collection<DeviceCase> getByCaseAndDevice(Long cid, Long did) throws Exception {
+		
+		if (cache.values().stream().filter(dc -> dc.getCase().getId() == cid
+				&& dc.getDevice().getId() == did).count() > 0) {
+			
+			return cache.values().stream().filter(dc -> dc.getCase().getId() == cid
+					&& dc.getDevice().getId() == did).collect(Collectors.toList());
+		}
+
+		Collection<String> wheres = new ArrayList<>();
+		wheres.add("`ProductColorID` = " + cid);
+		wheres.add("`UnitID` = " + did);
+		
+		return get(wheres);
+	}
 	
 	@Override
 	public Collection<DeviceCase> getAll() throws Exception {
@@ -43,10 +59,7 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
-		// TODO Auto-generated method stub
-		
-	}
+	protected void processData(DataQuery dq) throws Exception {	}
 
 	public Collection<DeviceCase> search(String qry) throws Exception {
 

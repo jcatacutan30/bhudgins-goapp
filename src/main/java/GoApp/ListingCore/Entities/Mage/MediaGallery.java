@@ -2,8 +2,6 @@ package GoApp.ListingCore.Entities.Mage;
 
 public class MediaGallery {
 	
-	public static MediaGalleryCollection collection = new MediaGalleryCollection();
-	
 	private Long id;
 	private Long attributeId;
 	private String url;

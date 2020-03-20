@@ -81,7 +81,8 @@ public class Description {
 				+ " WHERE `BrandID` = " + brandId + " AND `ProductColorID` = " + caseId;
 
 		DataQuery dq = new DataQuery(Configuration.getString("database.local.host"),
-				Configuration.getString("database.local.user"), Configuration.getString("database.local.password"));
+				Configuration.getString("database.local.user"),
+				Configuration.getString("database.local.password"));
 			
 		dq.query(sql);
 		

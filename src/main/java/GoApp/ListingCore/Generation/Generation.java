@@ -5,8 +5,6 @@ import java.util.Collection;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-
 import GoApp.Nodes;
 import GoApp.ListingCore.Progress;
 import GoApp.ListingCore.ProgressListener;
@@ -35,6 +33,7 @@ public class Generation {
     private static ListingDataFacilitator lidafac;
     private static ImageGalleryFacilitator imgafac;
     
+    /*
     public static void monitor() {
     	
     	executor.submit(new Callable<Object>() {
@@ -59,7 +58,7 @@ public class Generation {
 				}
 			}
     	});
-    }
+    }*/
     
 
 	public static void generate(ProgressListener pl) {
@@ -153,7 +152,7 @@ public class Generation {
 				createImageGalleryFacilitator();
 				
 				process();
-				monitor();
+//				monitor();
 			}
 		});
 	}

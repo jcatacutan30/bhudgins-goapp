@@ -25,6 +25,16 @@ public enum Store {
 		return getLocale().getLanguage();
 	}
 	
+	public static Store getById(int id) throws Exception {
+		
+		for (Store store : Store.values()) {
+			if (store.getId() == id)
+				return store;
+		}
+		
+		throw new Exception("Store with id - " + id + " - does not exist");
+	}
+	
 	public static Store getByLanguage(Language lang) throws Exception {
 		
 		for (Store store : Store.values()) {

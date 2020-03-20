@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.concurrent.ExecutorService;
 
 import GoApp.ListingCore.Model.Listing;
+import JLog2.JLog;
 import QueueProcess.AbstractFacilitator;
 import QueueProcess.AbstractWorker;
 import QueueProcess.ICallback;
@@ -32,8 +33,10 @@ public class ListingDataFacilitator extends AbstractFacilitator<Listing> {
 	}
 	
 	@Override
-	protected void itemsError(Collection<Listing> items) {
-		super.itemsError(items);
+	protected void itemsError(Collection<Listing> items, Throwable err) {
+		super.itemsError(items, err);
+		JLog.error(err);
+		JLog.printStackTrace(err);
 		individualCallback.call(items);
 	}
 }

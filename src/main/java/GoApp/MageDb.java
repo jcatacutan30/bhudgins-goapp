@@ -17,13 +17,14 @@ public class MageDb {
 		= Configuration.getString("database.mage.password");
 
 	public static final String database
-		= Configuration.getString("database.mage.database");
+		= "MageDB"; // Configuration.getString("database.mage.database");
 	
 	public static final String tablePrefix
 		= Configuration.getString("database.mage.table_prefix");
 	
 	public static DataQuery getDQ() throws JSchException {
-		return new DataQuery(host, user, password);
+//		return new DataQuery(host, user, password);
+		return new DataQuery("192.168.20.202", "root", "ecell123$%^");
 	}
 	
 	public static String table(String tblName) {

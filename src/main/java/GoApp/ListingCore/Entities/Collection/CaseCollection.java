@@ -8,7 +8,6 @@ import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.Case;
 import GoApp.ListingCore.Model.Language;
 import GoApp.ListingCore.Model.TitleCache;
-import JLog2.JLog;
 
 public class CaseCollection extends AbstractEntityCollection<Case> implements TitleCache {
 	
@@ -64,7 +63,6 @@ public class CaseCollection extends AbstractEntityCollection<Case> implements Ti
 				+ " ORDER BY `uv_product_colors`.`ProductCode`, `ColorCode`,"
 				+ " `LanguageID`, LENGTH(`Keyword`) DESC;";
 		
-		JLog.debug(sql);
 		return sql;
 	}
 	

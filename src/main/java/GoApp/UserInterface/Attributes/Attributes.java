@@ -11,7 +11,7 @@ public class Attributes extends Tab {
 
 	public Attributes() {
 		
-		super(MainTabs.TAB_ATTRIBUTES, getTabContent());
+		super(MainTabs.TAB_GENERATE, getTabContent());
 	}
 	
 	public static Node getTabContent() {

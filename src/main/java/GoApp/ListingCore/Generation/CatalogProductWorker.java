@@ -772,7 +772,13 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 				builder.add(child.getProductId(), 5);
 				builder.add(child.getProductId(), 6);
 			}
-			builder.add(item.getProductId());
+			
+			builder.add(item.getProductId(), 1);
+			builder.add(item.getProductId(), 2);
+			builder.add(item.getProductId(), 3);
+			builder.add(item.getProductId(), 4);
+			builder.add(item.getProductId(), 5);
+			builder.add(item.getProductId(), 6);
 		}
 		
 		builder.done();
@@ -803,7 +809,9 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 				
 				getStringBuilder()
 					.append(" SELECT * FROM (")
-						.append("SELECT NULL, 4, '").append(item[1]).append("', '")
+						.append("SELECT NULL, ").append("(SELECT `attribute_set_id` FROM ").append(MageDb.table("eav_attribute_set"))
+							.append(" WHERE `attribute_set_name` = '")
+							.append(item[2]).append("'), '").append(item[1]).append("', '")
 							.append(item[0]).append("', 0 AS `has_options`, 0 AS `required_options`,")
 							.append(" NOW() AS `created_at`, NOW() AS `updated_at`")
 					.append(") AS `tmp` WHERE NOT EXISTS (")
@@ -819,7 +827,9 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 
 				getStringBuilder().delete(getStringBuilder().length() - 6,
 						getStringBuilder().length())
-					.append(" ON DUPLICATE KEY UPDATE `type_id` = VALUES (`type_id`)");
+					.append(" ON DUPLICATE KEY UPDATE `type_id` = VALUES (`type_id`), `attribute_set_id` = VALUES (`attribute_set_id`)");
+				
+				JLog.debug(getStringBuilder().toString());
 				
 				DataQuery dq = MageDb.getDQ();
 				dq.dataQuery(getStringBuilder().toString());
@@ -831,16 +841,20 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 		
 		for (Listing item : items) {
 			
+			String lineupCode = item.getLineup().getCode();
+			
 			for (Listing child : item.getChildren()) {
 				
 				builder.add(child.getDevice().getCode() + "-"
 						+ child.getLineup().getCode() + "-" 
 						+ child.getDesign().getCode(),
-					CatalogProductEntity.TYPE_SIMPLE);
+					CatalogProductEntity.TYPE_SIMPLE,
+					lineupCode);
 			}
 			
-			builder.add(item.getLineup().getCode(),
-				CatalogProductEntity.TYPE_CONFIGURABLE);
+			builder.add(lineupCode,
+				CatalogProductEntity.TYPE_CONFIGURABLE,
+				lineupCode);
 		}
 		
 		builder.done();

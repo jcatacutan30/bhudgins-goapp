@@ -2,7 +2,6 @@ package GoApp.ListingCore.Entities.Collection;
 
 import java.util.ArrayList;
 import java.util.Collection;
-
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.Device;
 
@@ -41,7 +40,8 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 		String query = "SELECT *"
 			+ " FROM `cfxb2b_db`.`units` AS `unt`"
 			+ " LEFT JOIN `cfxb2b_db`.`unit_brand` AS `untBrn` USING (`UnitBrandID`)"
-			+ " WHERE `UnitTypeID` IN (1, 2, 3, 4, 9)";
+			+ " WHERE `UnitLabel` IS NOT NULL"
+			+ " AND `UnitTypeID` > 0";
 	
 		if (wheres != null && wheres.size() > 0) {
 			for (String where : wheres)
@@ -55,7 +55,15 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 	protected Device objectify(DataQuery dq) throws Exception {
 		
 		String name = dq.getString("unt.Description");
+		if (dq.wasNull()) {
+			name = dq.getString("UnitID")
+				+ " - " + dq.getString("UnitLabel");
+		}
+		
 		String brand = dq.getString("untBrn.Description");
+		if (dq.wasNull()) {
+			brand = "NO BRAND";
+		}
 		
 		if (!name.contains(brand))
 			name = brand + " " + name;
@@ -63,23 +71,27 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 		return new Device(
 				dq.getLong("UnitID"),
 				dq.getString("UnitLabel"),
-				name,
+				name, brand,
 				dq.getString("Compatibility"),
-				dq.getLong("UnitDisplayCategoryID")
+				dq.getLong("UnitDisplayCategoryID"),
+				dq.getLong("UnitTypeID")
 			);
 	}
 
 
 	public Device getByCode(String code) throws Exception {
 		
-		ArrayList<String> wheres = new ArrayList<>();
-		wheres.add("UnitLabel = '" + code + "'");
+		if (cache.size() == 0)
+			getAll();
 		
-		Collection<Device> items = get(wheres);
-		
-		if (items.size() == 0)
+		if (cache.values().stream().filter(d ->
+				d.getCode().equalsIgnoreCase(code))
+				.findAny().isEmpty()) {
 			throw new Exception("Device with code - " + code + " - was not found");
+		}
 		
-		return new ArrayList<>(items).get(0);
+		return cache.values().stream()
+				.filter(d -> d.getCode().equalsIgnoreCase(code))
+				.findAny().get();
 	}
 }

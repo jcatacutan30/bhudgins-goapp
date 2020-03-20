@@ -9,14 +9,19 @@ public class Device extends AbstractEntity {
 	public static DeviceCollection collection = new DeviceCollection();	
 	
 	Collection<String> compatibility;
+	String brand;
 	Long displayCategoryId;
+	Long deviceTypeId;
 
-	public Device(long deviceId, String code, String name,String compatibility, Long displayCategoryId) {
+	public Device(long deviceId, String code, String name, String brand,
+			String compatibility, Long displayCategoryId, Long deviceTypeId) {
 		
 		super(deviceId, code, name);
 		
+		this.brand = brand;
 		this.compatibility = Arrays.asList(compatibility.split("/"));
 		this.displayCategoryId = displayCategoryId;
+		this.deviceTypeId = deviceTypeId;
 	}
 	
 	public Collection<String> getCompatibility() {
@@ -25,6 +30,14 @@ public class Device extends AbstractEntity {
 	
 	public Long getDisplayCategoryId() {
 		return displayCategoryId;
+	}
+	
+	public Long getDeviceTypeId() {
+		return deviceTypeId;
+	}
+	
+	public String getBrand() {
+		return brand;
 	}
 
 	@Override
