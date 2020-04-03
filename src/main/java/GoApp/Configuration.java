@@ -109,11 +109,6 @@ public class Configuration {
 		JsonObject directories = new JsonObject();
 		directories.addProperty("exports", Paths.get(Setup.getPath().toString(), "exports").toString());
 		
-		JsonObject images = new JsonObject();
-		images.addProperty("default_device", "IPHX");
-		images.addProperty("default_case_type", "HC");
-		images.addProperty("default_case_color", "CR");
-		
 		JsonObject localDatabase = new JsonObject();
 		localDatabase.addProperty("host", "192.168.20.155");
 		localDatabase.addProperty("user", "ecell");
@@ -140,7 +135,6 @@ public class Configuration {
 		config.add("directories", directories);
 		config.add("database", database);
 		config.add("threads", threads);
-		config.add("images", images);
 		config.add("ssh", ssh);
 		
 		return config;

@@ -7,6 +7,7 @@ import java.util.Collection;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.Lineup;
+import JLog2.JLog;
 
 public class LineupCollection extends AbstractEntityCollection<Lineup> {
 
@@ -25,6 +26,38 @@ public class LineupCollection extends AbstractEntityCollection<Lineup> {
 			throw new Exception("Lineup with id - " + id + " - was not found");
 		
 		return new ArrayList<>(items).get(0);
+	}
+	
+	public Collection<Lineup> getByIds(Collection<Long> ids) throws Exception {
+		
+		Collection<Lineup> items = new ArrayList<>();
+		
+		for (Long id : ids) {
+			if (cache.containsKey(id))
+				items.add(cache.get(id));
+		}
+		
+		if (items.size() == ids.size())
+			return items;
+		
+		Collection<String> idsStr = new ArrayList<>();
+		for (Long id : ids)
+			idsStr.add(id.toString());
+		
+		ArrayList<String> wheres = new ArrayList<>();
+		wheres.add("`LineupID` IN (" + String.join(",", idsStr) + ")");
+		
+		items.addAll(get(wheres));
+		if (items.size() < ids.size()) {
+			JLog.error("Found: " + String.join(",", idsStr));
+			for (Lineup l : items) {
+				JLog.error(l.getId());
+			}
+			throw new Exception("Lineups found "+ items.size()
+				+ " is less than required " + ids.size());
+		}
+		
+		return items;
 	}
 
 	@Override

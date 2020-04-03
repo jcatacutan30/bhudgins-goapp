@@ -47,7 +47,8 @@ public class GenerationConfig {
 		CS_FULLTEXT_DESCRIPTION,
 		CS_FULLTEXT_ETC,
 	
-		EAV_VARIATION
+		EAV_VARIATION,
+		EAV_EXTRA_ATTRIBUTES
 	};
 	
 	public static enum Mode {
@@ -58,9 +59,8 @@ public class GenerationConfig {
 	
 	static {
 		
-//		Mode[] modes = new Mode[] { Mode.PRICE, Mode.IMAGE };
-		setAll();
-//		setMode(modes);
+		Mode[] modes = new Mode[] { Mode.ALL };
+		setMode(modes);
 	}
 	
 	public static void setAll() {
@@ -103,6 +103,7 @@ public class GenerationConfig {
 		include(DataType.CS_FULLTEXT_ETC);
 		
 		include(DataType.EAV_VARIATION);
+		include(DataType.EAV_EXTRA_ATTRIBUTES);
 	}
 	
 	public static void setMode(Mode[] _modes) {
@@ -125,6 +126,7 @@ public class GenerationConfig {
 			include(DataType.CATALOG_PRODUCT_SUPER_LINK);
 			include(DataType.EAV_VARIATION);
 			include(DataType.CATALOG_PRODUCT_RELATION);
+			include(DataType.EAV_EXTRA_ATTRIBUTES);
 		}
 		
 		else if (modes.contains(Mode.IMAGE)) {

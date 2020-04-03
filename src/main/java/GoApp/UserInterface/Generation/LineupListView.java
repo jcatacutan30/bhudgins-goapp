@@ -23,7 +23,6 @@ public class LineupListView extends ListView<Lineup> {
 	public LineupListView() {
 
 		getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-		GoApp.onUiLoad.add(getListViewLoader());
 		Nodes.setId(this);
 	}
 	
@@ -56,7 +55,7 @@ public class LineupListView extends ListView<Lineup> {
 		searchThread.start();
 	}
 	
-	private void updateItems(Collection<Lineup> lineups) {
+	void updateItems(Collection<Lineup> lineups) {
 
 		if (!Platform.isFxApplicationThread()) {
 			Platform.runLater(new Runnable() {
@@ -79,27 +78,5 @@ public class LineupListView extends ListView<Lineup> {
 	    
 		
 	    setItems(sortedList.sorted(comp));
-	}
-
-	
-	private Runnable getListViewLoader() {
-		
-		return new Runnable() {
-
-			@Override
-			public void run() {
-				
-				JLog.info("Loading Lineups");
-				
-				Collection<Lineup> lineups = new ArrayList<>();
-				try { lineups = Lineup.collection.getAll(); }
-				catch (Exception exc) { ErrorPopup.show(exc); }
-				
-				updateItems(lineups);
-
-				JLog.info(lineups.size() + " lineups found");
-			}
-			
-		};
 	}
 }

@@ -114,7 +114,7 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 			MainTabs mainTabs = (MainTabs) Nodes.getByClass(MainTabs.class);
 			mainTabs.unlockTabs();
 			
-			if (e) mainTabs.lockTab(MainTabs.TAB_GENERATE);
+			if (e) mainTabs.lockTab(GenerationTab.TAB_NAME);
 			
 		} catch (Exception exc) {
 			ErrorPopup.show(exc);

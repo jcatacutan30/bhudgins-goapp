@@ -1,26 +1,65 @@
 package GoApp.UserInterface.Generation;
 
-import GoApp.UserInterface.MainTabs;
+import java.util.ArrayList;
+import java.util.Collection;
+
+import GoApp.Nodes;
+import GoApp.ListingCore.Entities.Case;
+import GoApp.ListingCore.Entities.Device;
+import GoApp.ListingCore.Entities.DeviceCase;
+import GoApp.ListingCore.Entities.Lineup;
+import GoApp.UserInterface.AbstractMainTab;
+import GoApp.UserInterface.ErrorPopup;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ProgressBar;
-import javafx.scene.control.Tab;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-public class GenerationTab extends Tab {
+public class GenerationTab extends AbstractMainTab {
 
-	public GenerationTab() {
-		
-		super(MainTabs.TAB_GENERATE, getContentPane());
-		
+	public static final String DEVICE_LIST_VIEW_ID = "GenerationTab_DeviceListView";
+	public static final String LINEUP_LIST_VIEW_ID = "GenerationTab_LineupListView";
+	public static final String TAB_NAME = "Generate";
+	
+	@Override
+	public String getLabel() {
+		return TAB_NAME;
 	}
 	
-	private static Node getContentPane() {
+	@Override
+	public void onTabInit() {
+	
+		try {
+			Case.collection.getAll();
+			Device.collection.getAll();
+		}
+		catch (Exception exc) {
+			ErrorPopup.show(new Exception("Unable to preload cases & devices", exc));
+		}
+	}
+
+	@Override
+	public void onTabDisplay() throws Exception {
+		
+		Collection<DeviceCase> devices = DeviceCase.collection.getAll();
+		DeviceListView.filterUnset(devices);
+		
+		((DeviceListView) Nodes.getById(DEVICE_LIST_VIEW_ID)).updateItems(devices);
+		
+		Collection<Lineup> lineups = new ArrayList<>();
+		try { lineups = Lineup.collection.getAll(); }
+		catch (Exception exc) { ErrorPopup.show(exc); }
+		
+		((LineupListView) Nodes.getById(LINEUP_LIST_VIEW_ID)).updateItems(lineups);
+	}
+	
+	@Override
+	public Node getContentPane() {
 
 		BorderPane pane = new BorderPane();
 
@@ -74,6 +113,7 @@ public class GenerationTab extends Tab {
 		vbox.getChildren().add(search);
 		
 		DeviceListView devices = new DeviceListView();
+		devices.setId(DEVICE_LIST_VIEW_ID);
 		vbox.getChildren().add(devices);
 		
 		return vbox;
@@ -89,6 +129,7 @@ public class GenerationTab extends Tab {
 		vbox.getChildren().add(search);
 		
 		LineupListView lineups = new LineupListView();
+		lineups.setId(LINEUP_LIST_VIEW_ID);
 		vbox.getChildren().add(lineups);
 		
 		return vbox;

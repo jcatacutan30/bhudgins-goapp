@@ -26,6 +26,34 @@ public class DesignCollection extends AbstractEntityCollection<Design> {
 		
 		return items.toArray(new Design[] {})[0];
 	}
+
+	public Collection<Design> getByIds(Collection<Long> ids) throws Exception {
+
+		Collection<Design> items = new ArrayList<>();
+		
+		for (Long id : ids) {
+			if (cache.containsKey(id))
+				items.add(cache.get(id));
+		}
+		
+		if (items.size() == ids.size())
+			return items;
+		
+		Collection<String> idsStr = new ArrayList<>();
+		for (Long id : ids)
+			idsStr.add(id.toString());
+		
+		ArrayList<String> wheres = new ArrayList<>();
+		wheres.add("`DesignID` IN (" + String.join(",", idsStr) + ")");
+		
+		items.addAll(get(wheres));
+		if (items.size() < ids.size()) {
+			throw new Exception("Designs found "+ items.size()
+				+ " is less than required " + ids.size());
+		}
+		
+		return items;
+	}
 	
 	public Collection<Design> getByLineupID(Long lId) throws Exception {
 		

@@ -5,7 +5,7 @@ import java.util.Collection;
 
 import GoApp.ListingCore.Entities.Collection.BrandCollection;
 
-public class Brand extends AbstractEntity {
+public class Brand extends ExtraEntity implements AbstractExtraAttribute {
 	
 	public static BrandCollection collection = new BrandCollection();
 
@@ -89,5 +89,15 @@ public class Brand extends AbstractEntity {
 	
 	public static Boolean isHeadCaseDesigns(Long brandId) {
 		return headCaseDesignsId.contains(brandId);
+	}
+	
+	@Override
+	public Long getEntityId() {
+		return getId();
+	}
+
+	@Override
+	public Long getEntityTypeId() {
+		return 8L;
 	}
 }

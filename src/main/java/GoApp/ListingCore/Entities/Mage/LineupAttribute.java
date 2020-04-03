@@ -9,11 +9,14 @@ import com.jcraft.jsch.JSchException;
 
 import DataQuery.DataQuery;
 import GoApp.MageDb;
+import GoApp.ListingCore.Entities.Brand;
 import GoApp.ListingCore.Entities.Design;
+import GoApp.ListingCore.Entities.ExtraAttribute;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Entities.Mage.DBValues.Variable;
 import GoApp.ListingCore.Model.Language;
 import GoApp.ListingCore.Model.Listing;
+import JLog2.JLog;
 
 public class LineupAttribute {
 	
@@ -35,6 +38,8 @@ public class LineupAttribute {
 	}
 	
 	private static void _copyDefaultAttributeSet(String attributeSetCode) throws SQLException, JSchException {
+
+		JLog.info("Copying Default Attribute Set: " + attributeSetCode);
 		
 		StringBuilder sql = new StringBuilder("INSERT IGNORE INTO ").append(MageDb.table("eav_entity_attribute"))
 				.append(" (`entity_type_id`, `attribute_set_id`, `attribute_group_id`, `attribute_id`) SELECT")
@@ -61,10 +66,31 @@ public class LineupAttribute {
 		_createLineupAttribute(lineupAttributeCode);
 		_createLineupAttributeSet(lineup.getCode());
 		_createLineupAttributeGroup(lineup.getCode());
-		_attachAttributeToSet(lineup.getCode(), lineupAttributeCode);
 		_copyDefaultAttributeSet(lineup.getCode());
-		_attachAttributeToSet(lineup.getCode(), "device");
-		_attachAttributeToSet(lineup.getCode(), "case_type");
+		
+		Collection<ExtraAttribute> eas = new ArrayList<>();
+		eas.addAll(lineup.getExtraAttributes());
+		eas.addAll(Brand.collection.getById(lineup.getBrandId()).getExtraAttributes());
+		for (Listing child : children) {
+			eas.addAll(child.getDesign().getExtraAttributes());
+			eas.addAll(child.getDevice().getDevice().getExtraAttributes());
+		}
+		
+		Collection<String> attributeCodes = new ArrayList<>();
+		attributeCodes.add(lineupAttributeCode);
+		attributeCodes.add("device");
+		attributeCodes.add("case_type");
+		attributeCodes.add("device_brand");
+		
+		for (ExtraAttribute ea : eas) {
+			if (!attributeCodes.contains(ea.getAttributeCode()))
+				attributeCodes.add(ea.getAttributeCode());
+		}
+
+		for (String attributeCode : attributeCodes) {
+			JLog.info("Attach Attribute To Set " + lineup.getCode() + ": " + attributeCode);
+			_attachAttributeToSet(lineup.getCode(), attributeCode);
+		}
 		
 		Collection<Design> designs = Design.collection.getByLineupID(lineup.getId());
 		
@@ -94,6 +120,8 @@ public class LineupAttribute {
 	}
 	
 	private static synchronized void _createLineupAttributeGroup(String lineupCode) throws SQLException, JSchException {
+
+		JLog.info("Creating Lineup Attribute Group: " + lineupCode);
 		
 		String sql = new StringBuilder("INSERT IGNORE INTO ").append(MageDb.table("eav_attribute_group"))
 				.append(" (`attribute_set_id`, `attribute_group_name`, `sort_order`, `default_id`, `attribute_group_code`, `tab_group_code`) SELECT ")
@@ -108,6 +136,8 @@ public class LineupAttribute {
 	}
 	
 	private static synchronized void _createLineupAttributeSet(String lineupCode) throws JSchException, SQLException {
+		
+		JLog.info("Creating Lineup Attribute Set: " + lineupCode);
 		
 		String sql = new StringBuilder("INSERT IGNORE INTO ").append(MageDb.table("eav_attribute_set"))
 				.append("(`entity_type_id`, `attribute_set_name`, `sort_order`) VALUES")
@@ -126,6 +156,8 @@ public class LineupAttribute {
 	 * @throws JSchException 
 	 */
 	private static synchronized void _createLineupAttribute(String attributeCode) throws SQLException, JSchException {
+		
+		JLog.info("Creating Lineup Attribute: " + attributeCode);
 			
 		String sql = new StringBuilder("INSERT IGNORE INTO ").append(MageDb.table("eav_attribute"))
 				.append("(`entity_type_id`, `attribute_code`, `backend_type`, `frontend_input`,")
@@ -144,6 +176,8 @@ public class LineupAttribute {
 	}
 	
 	private static synchronized void _attachAttributeToSet(String attributeSetCode, String attributeCode) throws JSchException, SQLException {
+		
+		JLog.debug(" - - - - - - - - - - Adding Attribute " + attributeCode + " to " + attributeSetCode);
 		
 		StringBuilder sql = new StringBuilder("INSERT IGNORE INTO ").append(MageDb.table("eav_entity_attribute"))
 				.append(" (`entity_type_id`, `attribute_set_id`, `attribute_group_id`, `attribute_id`)")

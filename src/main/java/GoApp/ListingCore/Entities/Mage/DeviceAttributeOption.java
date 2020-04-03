@@ -1,10 +1,7 @@
 package GoApp.ListingCore.Entities.Mage;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
-
-import com.jcraft.jsch.JSchException;
 
 import GoApp.ListingCore.Entities.AbstractEntity;
 import GoApp.ListingCore.Entities.Mage.Collection.DeviceAttributeOptionCollection;
@@ -35,7 +32,7 @@ public class DeviceAttributeOption extends AbstractEntity {
 		if (dao == null)
 			return;
 		
-		this.id = dao.getId();
+		this.id = dao.id;
 		this.valueId = dao.getValueId();
 		this.storeId = dao.getStoreId();
 		this.value = dao.getValue();
@@ -43,13 +40,13 @@ public class DeviceAttributeOption extends AbstractEntity {
 		this.name = null;
 	}
 	
-	public void save() throws SQLException, JSchException {
+	public void save() throws Exception {
 		
 		if (getId() > 0L)
 			return;
 
 		collection.add(getValue(), getName());
-		JLog.debug("Saved " + getValue() + " - " + getName());
+		JLog.debug("Saved " + getValue() + ": " + getName());
 	}
 	
 	public DeviceAttributeOption(Long optionId, Long valueId, Long storeId, String value) {

@@ -1,83 +1,217 @@
 package GoApp.UserInterface.Devices;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
 import GoApp.Nodes;
+import GoApp.ListingCore.Entities.Device;
+import GoApp.ListingCore.Entities.UnitType;
+import GoApp.ListingCore.Generation.DeviceAttribute;
+import GoApp.UserInterface.AbstractMainTab;
 import GoApp.UserInterface.ErrorPopup;
-import GoApp.UserInterface.MainTabs;
+import GoApp.UserInterface.GoApp;
 import JLog2.JLog;
-import javafx.beans.InvalidationListener;
-import javafx.beans.Observable;
+import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
-import javafx.event.Event;
 import javafx.event.EventHandler;
-import javafx.event.EventType;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TableCell;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.cell.CheckBoxTableCell;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 
-public class Devices extends Tab {
+public class Devices extends AbstractMainTab {
 	
 	public static final String TABLE_ID = "devices_deviceListTable";
-
-	public Devices() {
-
-		super(MainTabs.TAB_DEVICES, getTabContent());
+	public static final String DEVICE_SEARCH_FIELD_ID = "devices_deviceSearchField";
+	public static final String TYPE_COMBO_BOX_ID = "devices_typeComboBox";
+	
+	private ChangeListener<String> _stringListener = null;
+	
+	private ChangeListener<String> getStringListener() {
 		
-		GoApp.UserInterface.GoApp.onUiLoad.add(new Runnable() {
-			@Override
-			public void run() {
-				try { loaded(); }
+		if (_stringListener == null) {
+			_stringListener = new ChangeListener<String>() {
+				@Override
+				public void changed(ObservableValue<? extends String> observable,
+						String oldValue, String newValue) {
+					GoApp.getExecutor().execute(new Runnable() {
+						@Override
+						public void run() {
+							
+							try { refresh(); }
+							catch (Exception exc) {
+								JLog.error(exc);
+								JLog.printStackTrace(exc);
+							}
+							
+						}
+					});
+				}
+			};
+		}
+		
+		return _stringListener;
+	}
+	
+	@Override
+	public void onTabInit() {
+		/* Nothing */
+	}
+	
+	@Override
+	public void onTabDisplay() throws Exception {
+		refresh();
+	}
+
+	@Override
+	public String getLabel() {
+		return "Devices";
+	}
+	
+	@SuppressWarnings("unchecked")
+	public void refresh() throws Exception {
+		
+		TableView<DeviceAttributeTableItem> table =
+				(TableView<DeviceAttributeTableItem>) Nodes.getById(Devices.TABLE_ID);
+		
+		TextField deviceSearch = (TextField) Nodes.getById(DEVICE_SEARCH_FIELD_ID);
+		ComboBox<String> typeCombo = (ComboBox<String>) Nodes.getById(TYPE_COMBO_BOX_ID);
+		
+		Collection<DeviceAttributeTableItem> items
+				= DeviceAttributeTableItem.collection.search(deviceSearch.getText(),
+						typeCombo.getSelectionModel().getSelectedItem());
+
+		table.getItems().clear();
+		table.getItems().addAll(items);
+
+		updateTypeComboBox();
+	}
+	
+	@SuppressWarnings("unchecked")
+	private void updateTypeComboBox() {
+		
+		if (!Platform.isFxApplicationThread()) {
+			Platform.runLater(new Runnable() {
+				@Override
+				public void run() { updateTypeComboBox(); }
+			});
+			return;
+		}
+
+		List<String> typeList = new ArrayList<>();
+		ComboBox<String> typeCombo = null;
+		
+		try {
+			
+			typeCombo = (ComboBox<String>) Nodes.getById(TYPE_COMBO_BOX_ID);
+			
+			Device.collection.getAll().stream().forEach(d -> {
+				
+				try {
+					
+					String type = UnitType.collection
+						.getById(d.getDeviceTypeId()).getName();
+					
+					if (!typeList.contains(type))
+						typeList.add(type);
+				}
 				catch (Exception exc) {
+					
 					JLog.error(exc);
 					JLog.printStackTrace(exc);
 					ErrorPopup.show(exc);
 				}
-			}
-		});
-	}
-	
-	public void loaded() throws Exception {
-		
-		@SuppressWarnings("unchecked")
-		TableView<DeviceAttributeTableItem> table =
-				(TableView<DeviceAttributeTableItem>) Nodes.getById(Devices.TABLE_ID);
-		
-		for (DeviceAttributeTableItem i :
-				DeviceAttributeTableItem.collection.getAll()) {
-			table.getItems().add(i);
+			});
 		}
+		catch (Exception exc) {
+			
+			JLog.error(exc);
+			JLog.printStackTrace(exc);
+			ErrorPopup.show(exc);
+		}
+		
+		final String ALL = "All";
+
+		String selectedType = typeCombo.getSelectionModel().getSelectedItem();
+		if (selectedType == null || selectedType.length() == 0) selectedType = ALL;
+		
+		typeCombo.getSelectionModel().selectedItemProperty().removeListener(getStringListener());
+		typeCombo.getItems().clear();
+		typeCombo.getItems().add(ALL);
+		typeCombo.getItems().addAll(typeList);
+		typeCombo.getSelectionModel().select(selectedType);
+		typeCombo.getSelectionModel().selectedItemProperty().addListener(getStringListener());
 	}
 	
-	private static Node getTabContent() {
+	@Override
+	public Node getContentPane() {
 		
 		BorderPane pane = new BorderPane();
 		
 		TableView<DeviceAttributeTableItem> table = generateTable();
+		table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+		table.getSelectionModel().getSelectedItems().addListener(
+			new ListChangeListener<DeviceAttributeTableItem>() {
+				@Override
+				public void onChanged(Change<? extends DeviceAttributeTableItem> c) {
+					if (c.getList().size() > 0) {
+						try { Nodes.getById("Devices_UpdateButton").setDisable(false); }
+						catch (Exception exc) { JLog.printStackTrace(exc); }
+					}
+					else {
+						try { Nodes.getById("Devices_UpdateButton").setDisable(true); }
+						catch (Exception exc) { JLog.printStackTrace(exc); }
+					}
+				}
+			}
+		);
+		
 		BorderPane.setMargin(table, new Insets(10));
 		pane.setCenter(table);
 		
 		HBox hbox = getBottom();
 		pane.setBottom(hbox);
 		
+		HBox top = getTop();
+		pane.setTop(top);
+		
 		return pane;
 	}
 	
-	private static HBox getBottom() {
+	private HBox getTop() {
+		
+		HBox hbox = new HBox();
+		hbox.setAlignment(Pos.CENTER);
+		
+		TextField tf = new TextField();
+		tf.setId(DEVICE_SEARCH_FIELD_ID);
+		
+		tf.textProperty().addListener(getStringListener());
+		HBox.setMargin(tf, new Insets(10, 10, 0, 10));
+		hbox.getChildren().add(tf);
+		
+		ComboBox<String> typeCombo = new ComboBox<>();
+		typeCombo.setId(TYPE_COMBO_BOX_ID);
+		HBox.setMargin(typeCombo, new Insets(10, 10, 0, 0));
+		hbox.getChildren().add(typeCombo);
+		
+		return hbox;
+	}
+	
+	private HBox getBottom() {
 		
 		HBox hbox = new HBox();
 		hbox.setAlignment(Pos.CENTER_RIGHT);
@@ -85,115 +219,78 @@ public class Devices extends Tab {
 		Button updateBtn = new Button("Create/Update");
 		updateBtn.setDisable(true);
 		updateBtn.setId("Devices_UpdateButton");
+		updateBtn.setOnAction(getCreateButtonHandler());
 		HBox.setMargin(updateBtn, new Insets(0, 10, 10, 0));
 		hbox.getChildren().add(updateBtn);
 		
 		return hbox;
 	}
 	
+	private EventHandler<ActionEvent> getCreateButtonHandler() {
+		return new EventHandler<ActionEvent>() {
+
+			@Override
+			public void handle(ActionEvent event) {
+
+				GoApp.getExecutor().execute(new Runnable() {
+					@Override
+					public void run() {
+						
+						try { _run(); }
+						catch (Exception exc) { JLog.error(exc); return; }
+					}
+						
+					private void _run() throws Exception {
+
+						@SuppressWarnings("unchecked")
+						TableView<DeviceAttributeTableItem> tbl =
+								(TableView<DeviceAttributeTableItem>) Nodes.getById(TABLE_ID);
+						
+						DeviceAttributeTableItem[] items = tbl.getSelectionModel()
+								.getSelectedItems().toArray(new DeviceAttributeTableItem[] {});
+						
+						Collection<Device> devices = new ArrayList<>();
+						for (DeviceAttributeTableItem item : items)
+							devices.add(Device.collection.getById(item.getId()));
+						
+						DeviceAttribute.create(devices);
+						refresh();
+					}
+				});
+			}
+			
+		};
+	}
+
 	private static TableView<DeviceAttributeTableItem> generateTable() {
 
 		TableView<DeviceAttributeTableItem> table = new TableView<>();
 		table.setId(TABLE_ID);
 		table.setPlaceholder(new Label("Nothing to display"));
 		
-		double checkBoxWidth = 30D;
-		double vScrollWidth = 15D;
-		double deductions = checkBoxWidth + vScrollWidth;
-
-        
-        TableColumn<DeviceAttributeTableItem, Boolean> check = new TableColumn<>("");
-        
-        check.setCellValueFactory(f -> f.getValue().selectedProperty());
-        check.setCellFactory(p -> {
-        	
-            CheckBox checkBox = new CheckBox();
-            TableCell<DeviceAttributeTableItem, Boolean> tableCell = new TableCell<DeviceAttributeTableItem, Boolean>() {
-
-                @Override
-                protected void updateItem(Boolean item, boolean empty) {
-
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setGraphic(null);
-                    }
-                    else {
-                        setGraphic(checkBox);
-                        checkBox.setSelected(item);
-                    }
-                }
-            };
-            
-            checkBox.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> 
-            	validate(checkBox, tableCell.getTableRow().getItem(), event));
-
-            checkBox.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-                if(event.getCode() == KeyCode.SPACE)
-                    validate(checkBox, tableCell.getTableRow().getItem(), event);
-            });
-
-            tableCell.setAlignment(Pos.CENTER);
-            tableCell.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-
-            return tableCell;
-        });
-        
-        check.prefWidthProperty().set(checkBoxWidth);
-        check.minWidthProperty().set(checkBoxWidth);
-        check.setResizable(false);
-        check.setEditable(true);
-        table.getColumns().add(check);
+		double vScrollWidth = 20D;
         
         TableColumn<DeviceAttributeTableItem, String> device = new TableColumn<>("Device");
         device.setCellValueFactory(new PropertyValueFactory<>("name"));
-        device.prefWidthProperty().bind(table.widthProperty().subtract(deductions).multiply(.5));
+        device.prefWidthProperty().bind(table.widthProperty().subtract(vScrollWidth).multiply(.5));
         device.setResizable(false);
         table.getColumns().add(device);
         
         TableColumn<DeviceAttributeTableItem, String> deviceType = new TableColumn<>("Type");
         deviceType.setCellValueFactory(f -> f.getValue().getDeviceType());
-        deviceType.prefWidthProperty().bind(table.widthProperty().subtract(deductions).multiply(.2));
+        deviceType.prefWidthProperty().bind(table.widthProperty().subtract(vScrollWidth).multiply(.2));
         deviceType.setResizable(false);
         table.getColumns().add(deviceType);
         
         TableColumn<DeviceAttributeTableItem, String> mageDetails = new TableColumn<>("Sites");
         mageDetails.setCellValueFactory(f -> f.getValue().getStores());
         mageDetails.prefWidthProperty().bind(table.widthProperty()
-        		.subtract(deductions).multiply(.3).subtract(vScrollWidth));
+        		.subtract(vScrollWidth).multiply(.3));
         mageDetails.setResizable(false);
         table.getColumns().add(mageDetails);
         
         table.setEditable(true);
         
-        table.getChi
-        
         return table;
-	}
-	
-	@SuppressWarnings("unchecked")
-	private static void validate(CheckBox checkBox, DeviceAttributeTableItem item, Event event) {
-
-	    event.consume();
-        checkBox.setSelected(!checkBox.isSelected());
-
-        TableView<DeviceAttributeTableItem> table = null;
-        try { table = (TableView<DeviceAttributeTableItem>) Nodes.getById(TABLE_ID); }
-        catch (Exception exc) { JLog.printStackTrace(exc); System.exit(0); }
-        
-        
-        int checked = 0;
-		for (DeviceAttributeTableItem a : table.getItems())
-			if (a.selectedProperty().get()) checked++;
-		
-		JLog.debug(" - - - - - - Checked = " + checked);
-		
-		if (checked > 0) {
-			try { Nodes.getById("Devices_UpdateButton").setDisable(false); }
-			catch (Exception exc) { JLog.printStackTrace(exc); }
-		}
-		else {
-			try { Nodes.getById("Devices_UpdateButton").setDisable(true); }
-			catch (Exception exc) { JLog.printStackTrace(exc); }
-		}
 	}
 }

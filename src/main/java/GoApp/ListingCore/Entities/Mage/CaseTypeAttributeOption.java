@@ -35,7 +35,7 @@ public class CaseTypeAttributeOption extends AbstractEntity {
 		if (ctao == null)
 			return;
 		
-		this.id = ctao.getId();
+		this.id = ctao.id;
 		this.valueId = ctao.getValueId();
 		this.storeId = ctao.getStoreId();
 		this.value = ctao.getValue();

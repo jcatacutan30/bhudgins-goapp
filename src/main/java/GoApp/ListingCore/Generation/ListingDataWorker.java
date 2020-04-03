@@ -17,6 +17,7 @@ import GoApp.ListingCore.Entities.Case;
 import GoApp.ListingCore.Entities.Design;
 import GoApp.ListingCore.Entities.Device;
 import GoApp.ListingCore.Entities.DeviceCase;
+import GoApp.ListingCore.Entities.ExtraAttribute;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
 import GoApp.ListingCore.Entities.Mage.LineupAttribute;
@@ -598,6 +599,11 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 		
 		for (Listing item : items) {
 			
+			Lineup lineup = item.getLineup();
+			Brand brand = Brand.collection.getById(lineup.getBrandId());
+			
+			Collection<ExtraAttribute> lineupEA = lineup.getExtraAttributes();
+			Collection<ExtraAttribute> brandEA = brand.getExtraAttributes();
 			
 			String designsAttribCode = LineupAttribute.getLineupAttributeCode(item.getLineup().getCode());
 			
@@ -612,6 +618,15 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			
 			for (Listing child : item.getChildren()) {
 				
+				Device device = child.getDevice().getDevice();
+				Design design = child.getDesign();
+				
+				Collection<ExtraAttribute> childEA = new ArrayList<>();
+				childEA.addAll(design.getExtraAttributes());
+				childEA.addAll(device.getExtraAttributes());
+				childEA.addAll(brandEA);
+				childEA.addAll(lineupEA);
+				
 				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("status"), 0, 1);
 				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("visibility"), 0, 3);
 				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("quantity_and_stock_status"), 0, 1);
@@ -621,11 +636,11 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId("case_type"), child.getDevice().getCase().getCode());
 				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId(designsAttribCode), child.getDesign().getCode());
 				
-				/*
-				 * Add Sports, Device Brand here
-				 */
-				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId("device_brand"),
-						child.getDevice().getDevice().getBrand().toLowerCase());
+				for (ExtraAttribute ea : childEA) {
+					builderCustomInt.add(child.getProductId(),
+							CatalogProductAttribute.getId(
+								ea.getAttributeCode()), ea.getValueCode());
+				}
 			}
 		}
 		

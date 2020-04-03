@@ -1,7 +1,10 @@
 package GoApp.UserInterface.Devices;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.jcraft.jsch.JSchException;
@@ -9,6 +12,7 @@ import com.jcraft.jsch.JSchException;
 import DataQuery.DataQuery;
 import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Device;
+import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Collection.AbstractEntityCollection;
 import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
 import GoApp.ListingCore.Model.Store;
@@ -23,10 +27,13 @@ public class DeviceAttributeTableItemCollection
 		
 		if (_preloaded.get())
 			return;
-		_preloaded.set(true);;
+		_preloaded.set(true);
 		
-		for (Device device : Device.collection.getAll()) {
-
+		Map<String, Device> devices = new HashMap<>();
+		for (DeviceCase dc : DeviceCase.collection.getAll())
+			devices.put(dc.getDevice().getCode(), dc.getDevice());
+		
+		for (Device device : devices.values()) {
 			DeviceAttributeTableItem itm = new DeviceAttributeTableItem(device, 0L, 0L);
 			cache.put(device.getId(), itm);
 		}
@@ -77,6 +84,29 @@ public class DeviceAttributeTableItemCollection
 	protected Collection<DeviceAttributeTableItem>
 			get (Collection<String> wheres) throws Exception {
 		throw new Exception("get() is not applicable");
+	}
+
+	public Collection<DeviceAttributeTableItem> search(String q, String type) throws Exception {
+		
+		super.get(null);
+		Collection<DeviceAttributeTableItem> items = new ArrayList<>();
+		cache.values().stream()
+			.filter(f ->
+				(
+						q == null
+						|| q.length() == 0
+						|| f.getCode().toLowerCase().contains(q.toLowerCase())
+						|| f.getName().toLowerCase().contains(q.toLowerCase())
+				)
+				&& (
+						type == null
+						|| type.length() == 0
+						|| type.equalsIgnoreCase("All")
+						|| f.getDeviceType().get().equalsIgnoreCase(type)
+				)
+			)
+			.forEach(c -> items.add(c));
+		return items;
 	}
 
 	@Override

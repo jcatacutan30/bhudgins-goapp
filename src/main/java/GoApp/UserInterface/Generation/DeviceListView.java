@@ -6,12 +6,10 @@ import java.util.Comparator;
 import java.util.concurrent.TimeUnit;
 
 import GoApp.Nodes;
-import GoApp.ListingCore.Entities.Case;
-import GoApp.ListingCore.Entities.Device;
 import GoApp.ListingCore.Entities.DeviceCase;
+import GoApp.ListingCore.Entities.Mage.CaseTypeAttributeOption;
+import GoApp.ListingCore.Entities.Mage.DeviceAttributeOption;
 import GoApp.UserInterface.ErrorPopup;
-import GoApp.UserInterface.GoApp;
-import JLog2.JLog;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -27,7 +25,6 @@ public class DeviceListView extends ListView<DeviceCase> {
 	public DeviceListView() {
 
 		getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-		GoApp.onUiLoad.add(getListViewLoader());
 		Nodes.setId(this);
 	}
 	
@@ -51,17 +48,16 @@ public class DeviceListView extends ListView<DeviceCase> {
 						try { TimeUnit.MILLISECONDS.sleep(300); }
 						catch (InterruptedException exc) { return; }
 						
-						try { devices = DeviceCase.collection.search(query); }
+						try {
+							devices = DeviceCase.collection.search(query);
+							filterUnset(devices);
+						}
 						catch (Exception exc) {
 							ErrorPopup.show(exc);
 							return;
 						}
-						
-						Platform.runLater(new Runnable() {
-							public void run() {
-								updateItems(devices);
-							}
-						});
+
+						updateItems(devices);
 					}
 				};
 				
@@ -72,7 +68,7 @@ public class DeviceListView extends ListView<DeviceCase> {
 		
 	}
 	
-	private void updateItems(Collection<DeviceCase> devices) {
+	void updateItems(Collection<DeviceCase> devices) {
 		
 		if (!Platform.isFxApplicationThread()) {
 			Platform.runLater(new Runnable() {
@@ -95,40 +91,31 @@ public class DeviceListView extends ListView<DeviceCase> {
 	    
 	    setItems(sortedList.sorted(comp));
 	}
-
 	
-	private Runnable getListViewLoader() {
-		
-		return new Runnable() {
+	public static void filterUnset(Collection<DeviceCase> devices) throws Exception {
 
-			@Override
-			public void run() {
-				
-				// preload
-				try {
-					
-					JLog.fine("Preloading cases & devices");
-					Case.collection.getAll();
-					Device.collection.getAll();
-				}
-				catch (Exception exc) {
-					ErrorPopup.show(exc);
-				}
-				
-				Collection<DeviceCase> devices = new ArrayList<>();
-				try {
-					
-					JLog.fine("Loading deviceCases");
-					devices = DeviceCase.collection.getAll();
-				}
-				catch (Exception exc) {
-					ErrorPopup.show(exc);
-				}
-				
-				updateItems(devices);
-				JLog.info(devices.size() + " devices found");
-			}
-			
-		};
+		Collection<String> mageDeviceCodes = new ArrayList<>(); 
+		DeviceAttributeOption.collection.getAll().stream()
+			.forEach(dao -> {
+				if (dao.getId() > 0L)
+					mageDeviceCodes.add(dao.getValue().toUpperCase());
+			});
+		
+		Collection<String> mageCaseTypeCodes = new ArrayList<>();
+		CaseTypeAttributeOption.collection.getAll().stream()
+			.forEach(ctao -> {
+				if (ctao.getId() > 0L)
+					mageCaseTypeCodes.add(ctao.getValue().toUpperCase());
+			});
+		
+		Collection<DeviceCase> remove = new ArrayList<>();
+		for (DeviceCase dc : devices) {
+			if (!mageDeviceCodes.contains(dc.getDevice().getCode().toUpperCase())
+					|| !mageCaseTypeCodes.contains(dc.getCase().getCode().toUpperCase()))
+				remove.add(dc);
+		}
+		
+		for (DeviceCase dc : remove)
+			devices.remove(dc);
 	}
 }

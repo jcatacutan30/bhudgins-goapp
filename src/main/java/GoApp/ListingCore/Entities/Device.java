@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import GoApp.ListingCore.Entities.Collection.DeviceCollection;
 
-public class Device extends AbstractEntity {
+public class Device extends ExtraEntity implements AbstractExtraAttribute {
 	
 	public static DeviceCollection collection = new DeviceCollection();	
 	
@@ -44,5 +44,15 @@ public class Device extends AbstractEntity {
 	public void dispose() {
 		compatibility = null;
 		displayCategoryId = null;
+	}
+	
+	@Override
+	public Long getEntityId() {
+		return getId();
+	}
+
+	@Override
+	public Long getEntityTypeId() {
+		return 6L;
 	}
 }

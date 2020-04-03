@@ -4,6 +4,7 @@ plugins {
 	id 'eclipse'
 	id 'org.openjfx.javafxplugin' version '0.0.8'
 	id 'org.beryx.jlink' version '2.16.2'
+	id "org.jetbrains.kotlin.jvm" version "1.3.70"
 }
 
 repositories {
@@ -23,39 +24,29 @@ jlink {
     }
 }
 
-configurations {
-	extraLibs
-}
-
 
 dependencies {
 
-	compile project(':JLog2')
-	extraLibs project(':JLog2')
-
-	compile project(':DataQuery')
-	extraLibs project(':DataQuery')
-
-	compile project(':QueueProcess')
-	extraLibs project(':QueueProcess')
-
-	compile project(':Insistor')
-	extraLibs project(':Insistor')
+	implementation project(':JLog2')
+	implementation project(':DataQuery')
+	implementation project(':QueueProcess')
+	implementation project(':Insistor')
 	
 	// https://mvnrepository.com/artifact/com.jcraft/jsch
-	compile 'com.jcraft:jsch:0.1.55'
+	implementation 'com.jcraft:jsch:0.1.55'
 
-	compile 'com.google.code.gson:gson:2.8.5'
-	extraLibs 'com.google.code.gson:gson:2.8.5'
+	implementation 'com.google.code.gson:gson:2.8.5'
 	
 	// https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api
 	testImplementation('org.junit.jupiter:junit-jupiter:5.5.2')
 	
-	compile 'org.apache.commons:commons-csv:1.5'
-	extraLibs 'org.apache.commons:commons-csv:1.5'
+	implementation 'org.apache.commons:commons-csv:1.5'
 	
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.3.70'
     
-    configurations.compile.extendsFrom(configurations.extraLibs)
+    // https://mvnrepository.com/artifact/org.apache.commons/commons-text
+	implementation 'org.apache.commons:commons-text:1.8'
+    
 }
 
 mainClassName = "GoApp.UserInterface.GoApp"
@@ -71,10 +62,6 @@ jar {
         attributes("Author": "Bobby Hudgins",
         			"Main-Class": "GoApp.UserInterface.GoApp")
     }
-    
-    from {
-    	configurations.extraLibs.collect { it.isDirectory() ? it : zipTree(it) }
-	}
 }
 
 test {

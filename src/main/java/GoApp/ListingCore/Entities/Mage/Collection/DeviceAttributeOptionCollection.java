@@ -5,18 +5,14 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.jcraft.jsch.JSchException;
-
 import DataQuery.DataQuery;
 import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Collection.AbstractEntityCollection;
+import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
 import GoApp.ListingCore.Entities.Mage.DeviceAttributeOption;
 import GoApp.ListingCore.Model.Store;
 
 public class DeviceAttributeOptionCollection extends AbstractEntityCollection<DeviceAttributeOption> {
-
-	public static final String SQL_GET_ATTRIBUTE_ID = "(SELECT `attribute_id` FROM "
-			+ MageDb.table("eav_attribute") + " WHERE `attribute_code` = 'device')";
 	
 	@Override
 	public DeviceAttributeOption getById(Long id) throws Exception {
@@ -45,7 +41,7 @@ public class DeviceAttributeOptionCollection extends AbstractEntityCollection<De
 
 		String sql = "SELECT * FROM " + MageDb.table("eav_attribute_option")
 				+ " LEFT JOIN " + MageDb.table("eav_attribute_option_value") + " USING (`option_id`)"
-				+ " WHERE `attribute_id` = " + SQL_GET_ATTRIBUTE_ID + " ORDER BY `store_id`";
+				+ " WHERE `attribute_id` = " + CatalogProductAttribute.getId("device") + " ORDER BY `store_id`";
 
 		Map<Long, DeviceAttributeOption> items = new HashMap<>();
 
@@ -93,11 +89,11 @@ public class DeviceAttributeOptionCollection extends AbstractEntityCollection<De
 				storeId, dq.getString("value"));
 	}
 
-	public void add(String value, String name) throws SQLException, JSchException {
+	public void add(String value, String name) throws Exception {
 		
 		String sql = "INSERT INTO " + MageDb.table("eav_attribute_option")
 				+ "(`attribute_id`, `sort_order`) VALUES "
-			+ "(" + SQL_GET_ATTRIBUTE_ID + ", 0)";
+			+ "(" + CatalogProductAttribute.getId("device") + ", 0)";
 
 		DataQuery dq = MageDb.getDQ();
 		Collection<Long> generatedKeys = dq.dataQuery(sql, true);
@@ -109,8 +105,10 @@ public class DeviceAttributeOptionCollection extends AbstractEntityCollection<De
 				+ "(`option_id`, `store_id`, `value`) VALUES "
 			+ "(" + optionId + ", " + 0 + ", '" + value + "')";
 
-		for (Store store : Store.values())
+		for (Store store : Store.values()) {
+			if (store.getId() == 0) continue;
 			sql = sql + ", (" + optionId + ", " + store.getId() + ", '" + name + "')";
+		}
 		
 		dq = MageDb.getDQ();
 		dq.dataQuery(sql);

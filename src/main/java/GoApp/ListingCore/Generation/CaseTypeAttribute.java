@@ -1,17 +1,14 @@
 package GoApp.ListingCore.Generation;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
-
-import com.jcraft.jsch.JSchException;
 
 import DataQuery.DataQuery;
 import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Case;
 import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Mage.CaseTypeAttributeOption;
-import GoApp.ListingCore.Entities.Mage.Collection.DeviceAttributeOptionCollection;
+import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
 import JLog2.JLog;
 
 public class CaseTypeAttribute {
@@ -55,11 +52,11 @@ public class CaseTypeAttribute {
 		new CaseTypeAttributeOption(caseType.getCode(), caseType.getName()).save();
 	}
 
-	public static void sort() throws SQLException, JSchException {
+	public static void sort() throws Exception {
 
 		String sql = "SELECT * FROM " + MageDb.table("eav_attribute_option")
 				+ " LEFT JOIN " + MageDb.table("eav_attribute_option_value") + " USING (`option_id`)"
-				+ " WHERE `attribute_id` = " + DeviceAttributeOptionCollection.SQL_GET_ATTRIBUTE_ID
+				+ " WHERE `attribute_id` = " + CatalogProductAttribute.getId("device")
 				+ " AND `store_id` = 1 ORDER BY `value`";
 		
 		Collection<String> queries = new ArrayList<>();

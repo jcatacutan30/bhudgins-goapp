@@ -28,6 +28,34 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 		return new ArrayList<Brand>(items).get(0);
 	}
 
+	public Collection<Brand> getByIds(Collection<Long> ids) throws Exception {
+
+		Collection<Brand> items = new ArrayList<>();
+		
+		for (Long id : ids) {
+			if (cache.containsKey(id))
+				items.add(cache.get(id));
+		}
+		
+		if (items.size() == ids.size())
+			return items;
+		
+		Collection<String> idsStr = new ArrayList<>();
+		for (Long id : ids)
+			idsStr.add(id.toString());
+		
+		ArrayList<String> wheres = new ArrayList<>();
+		wheres.add("`BrandID` IN (" + String.join(",", idsStr) + ")");
+		
+		items.addAll(get(wheres));
+		if (items.size() < ids.size()) {
+			throw new Exception("Brands found "+ items.size()
+				+ " is less than required " + ids.size());
+		}
+		
+		return items;
+	}
+
 
 	@Override
 	public Collection<Brand> getAll() throws Exception {
@@ -40,7 +68,7 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 
 		String query = "SELECT * FROM `cfxb2b_db`.`brands`"
 				+ " LEFT JOIN `cfxb2b_db`.`brand_titles` USING (`BrandID`)"
-				+ " WHERE `BrandStatus` = 1";
+				+ " WHERE `BrandStatus` = 1 AND `Title` IS NOT NULL";
 		
 		if (wheres != null && wheres.size() > 0) {
 			for (String where : wheres)

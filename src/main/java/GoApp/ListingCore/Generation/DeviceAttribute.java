@@ -1,21 +1,26 @@
 package GoApp.ListingCore.Generation;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
-
-import com.jcraft.jsch.JSchException;
 
 import DataQuery.DataQuery;
 import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Device;
+import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
 import GoApp.ListingCore.Entities.Mage.DeviceAttributeOption;
-import GoApp.ListingCore.Entities.Mage.Collection.DeviceAttributeOptionCollection;
 import JLog2.JLog;
 
 public class DeviceAttribute {
+	
+	public static void create(Collection<Device> devices) throws Exception {
+		
+		for (Device device : devices)
+			add(device, false);
+		
+		sort();
+	}
 
-	public static void update() throws Exception {
+	private static void _update() throws Exception {
 		
 		Collection<Device> localDevices = Device.collection.getAll();
 		Collection<DeviceAttributeOption> mageDevices
@@ -39,20 +44,27 @@ public class DeviceAttribute {
 		
 		JLog.info(forUpdate.size() + " devices to add");
 		for (Device device : forUpdate)
-			add(device);
+			add(device, false);
 	}
 	
-	private static void add(Device device) throws Exception {
+	public static void add(Device device) throws Exception {
+		add(device, true);
+	}
+	
+	public static void add(Device device, Boolean updateSorting) throws Exception {
 		
-		JLog.debug("Adding " + device.toString());
-		new DeviceAttributeOption(device.getCode(), device.getName()).save();
+		JLog.debug("Adding " + device.getCode() + ": " + device.getName());
+		new DeviceAttributeOption(device.getCode(), device.getName())
+			.save();
+		
+		if (updateSorting) sort();
 	}
 
-	public static void sort() throws SQLException, JSchException {
+	public static void sort() throws Exception {
 
 		String sql = "SELECT * FROM " + MageDb.table("eav_attribute_option")
 				+ " LEFT JOIN " + MageDb.table("eav_attribute_option_value") + " USING (`option_id`)"
-				+ " WHERE `attribute_id` = " + DeviceAttributeOptionCollection.SQL_GET_ATTRIBUTE_ID
+				+ " WHERE `attribute_id` = " + CatalogProductAttribute.getId("device")
 				+ " AND `store_id` = 1 ORDER BY `value`";
 		
 		Collection<String> queries = new ArrayList<>();

@@ -4,8 +4,9 @@ import java.io.NotActiveException;
 
 public enum Language {
 
-	EN_UK(1L), EN_US(2L), DE(3L),
-	FR(4L), IT(5L), JA(11L), ES(6L);
+	ADMIN(0L), EN_UK(1L), EN_US(2L), DE(3L),
+	FR(4L), IT(5L), JA(11L), ES(6L),
+	NL(7L);
 	
 	public static final Language DEFAULT = EN_UK;
 	

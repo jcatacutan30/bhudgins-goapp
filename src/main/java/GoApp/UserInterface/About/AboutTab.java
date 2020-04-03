@@ -2,21 +2,31 @@ package GoApp.UserInterface.About;
 
 import GoApp.Configuration;
 import GoApp.Setup;
-import GoApp.UserInterface.MainTabs;
+import GoApp.UserInterface.AbstractMainTab;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tab;
 import javafx.scene.layout.VBox;
 
-public class About extends Tab {
+public class AboutTab extends AbstractMainTab {
 
-	public About() {
-		
-		super(MainTabs.TAB_ABOUT, getTabContent());
+	@Override
+	public void onTabInit() {
+		/* Does nothing on display */
+	}
+
+	@Override
+	public void onTabDisplay() throws Exception {
+		/* Does nothing on display */
+	}
+
+	@Override
+	public String getLabel() {
+		return "About GoApp";
 	}
 	
-	public static Node getTabContent() {
+	@Override
+	public Node getContentPane() {
 		
 		VBox pane = new VBox();
 		pane.setPadding(new Insets(20));

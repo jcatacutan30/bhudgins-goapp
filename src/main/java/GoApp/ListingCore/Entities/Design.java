@@ -7,7 +7,7 @@ import GoApp.ListingCore.Entities.Collection.DesignCollection;
 import GoApp.ListingCore.Model.Language;
 import GoApp.ListingCore.Model.Titled;
 
-public class Design extends AbstractEntity implements Titled {
+public class Design extends ExtraEntity implements Titled, AbstractExtraAttribute {
 	
 	public static DesignCollection collection = new DesignCollection();
 	private HashMap<Language, Collection<String>> titlesCache = new HashMap<>();
@@ -65,5 +65,15 @@ public class Design extends AbstractEntity implements Titled {
 	@Override
 	public HashMap<Language, Collection<String>> getTitles() {
 		return titlesCache;
+	}
+	
+	@Override
+	public Long getEntityId() {
+		return getId();
+	}
+
+	@Override
+	public Long getEntityTypeId() {
+		return 2L;
 	}
 }

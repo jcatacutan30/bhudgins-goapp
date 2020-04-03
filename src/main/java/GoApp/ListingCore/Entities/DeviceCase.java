@@ -1,6 +1,7 @@
 package GoApp.ListingCore.Entities;
 
 import GoApp.ListingCore.Entities.Collection.DeviceCaseCollection;
+import javafx.beans.property.SimpleStringProperty;
 
 public class DeviceCase extends AbstractEntity {
 
@@ -16,8 +17,8 @@ public class DeviceCase extends AbstractEntity {
 		cse = Case.collection.getById(caseId);
 		device = Device.collection.getById(deviceId);
 		
-		code = cse.getCode() + "-" + device.getCode();
-		name = device.getName();
+		code = new SimpleStringProperty(cse.getCode() + "-" + device.getCode());
+		name = new SimpleStringProperty(device.getName());
 	}
 	
 	public Case getCase() {
