@@ -73,8 +73,8 @@ public class GoApp extends Application {
         primaryStage.getProperties().put("StageName", "Primary");
         primaryStage.setScene(new Scene(new MainTabs()));
         
-        primaryStage.setWidth(640);
-        primaryStage.setHeight(480);
+        primaryStage.setWidth(820);
+        primaryStage.setHeight(540);
         primaryStage.setResizable(false);
         
         primaryStage.setTitle("GoApp");

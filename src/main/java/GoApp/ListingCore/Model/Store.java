@@ -3,8 +3,8 @@ package GoApp.ListingCore.Model;
 public enum Store {
 
 	ALL(0, Locale.UK),
-	UK(1, Locale.UK), DE(2, Locale.DE), IT(3, Locale.IT),
-	US(4, Locale.US), FR(5, Locale.FR), JP(6, Locale.JP);
+	UK(1, Locale.UK), DE(3, Locale.DE), IT(4, Locale.IT),
+	US(2, Locale.US), FR(5, Locale.FR), JP(6, Locale.JP);
 
 	int id;
 	Locale locale;

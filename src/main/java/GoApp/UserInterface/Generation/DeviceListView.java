@@ -5,11 +5,11 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.concurrent.TimeUnit;
 
-import GoApp.Nodes;
 import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Mage.CaseTypeAttributeOption;
 import GoApp.ListingCore.Entities.Mage.DeviceAttributeOption;
 import GoApp.UserInterface.ErrorPopup;
+import JLog2.JLog;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -25,7 +25,6 @@ public class DeviceListView extends ListView<DeviceCase> {
 	public DeviceListView() {
 
 		getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-		Nodes.setId(this);
 	}
 	
 	public synchronized void search(String query) {
@@ -110,8 +109,10 @@ public class DeviceListView extends ListView<DeviceCase> {
 		
 		Collection<DeviceCase> remove = new ArrayList<>();
 		for (DeviceCase dc : devices) {
+			
 			if (!mageDeviceCodes.contains(dc.getDevice().getCode().toUpperCase())
-					|| !mageCaseTypeCodes.contains(dc.getCase().getCode().toUpperCase()))
+					|| !mageCaseTypeCodes.contains(dc.getCase().getPhoneProductKind().toUpperCase())
+					|| !mageCaseTypeCodes.contains(dc.getCase().getTabletProductKind().toUpperCase()))
 				remove.add(dc);
 		}
 		

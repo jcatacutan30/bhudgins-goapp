@@ -11,6 +11,7 @@ import java.util.concurrent.Future;
 import DataQuery.DataQuery;
 import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Brand;
+import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
 import GoApp.ListingCore.Entities.Mage.CatalogProductEntity;
 import GoApp.ListingCore.Generation.GenerationConfig.DataType;
 import GoApp.ListingCore.Model.Listing;
@@ -642,7 +643,7 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 //
 //			builder.add(pid, "designs_" + item.getLineup().getCode().toLowerCase(), 0);
 //			builder.add(pid, "device", 1);
-//			builder.add(pid, "case_type", 2);
+//			builder.add(pid, "product_kind", 2);
 //		}
 //		
 //		builder.done();
@@ -706,8 +707,8 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			Long pid = item.getProductId();
 
 			builder.add(pid, "designs_" + item.getLineup().getCode().toLowerCase(), 0);
-			builder.add(pid, "device", 1);
-			builder.add(pid, "case_type", 2);
+			builder.add(pid, CatalogProductAttribute.DEVICE_CODE, 1);
+			builder.add(pid, CatalogProductAttribute.PRODUCT_KIND_CODE, 2);
 		}
 		
 		builder.done();

@@ -11,12 +11,14 @@ import DataQuery.DataQuery;
 import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Collection.AbstractEntityCollection;
 import GoApp.ListingCore.Entities.Mage.CaseTypeAttributeOption;
+import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
 import GoApp.ListingCore.Model.Store;
 
 public class CaseTypeAttributeOptionCollection extends AbstractEntityCollection<CaseTypeAttributeOption> {
 
 	public static final String SQL_GET_ATTRIBUTE_ID = "(SELECT `attribute_id` FROM "
-			+ MageDb.table("eav_attribute") + " WHERE `attribute_code` = 'case_type')";
+			+ MageDb.table("eav_attribute") + " WHERE `attribute_code` = '"
+			+ CatalogProductAttribute.PRODUCT_KIND_CODE + "')";
 	
 	@Override
 	public CaseTypeAttributeOption getById(Long id) throws Exception {

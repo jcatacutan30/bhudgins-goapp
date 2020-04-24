@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import GoApp.ListingCore.Entities.Collection.DeviceCollection;
 
-public class Device extends ExtraEntity implements AbstractExtraAttribute {
+public class Device extends ExtraEntity {
 	
 	public static DeviceCollection collection = new DeviceCollection();	
 	

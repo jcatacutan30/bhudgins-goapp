@@ -3,7 +3,6 @@ package GoApp.UserInterface;
 import java.util.ArrayList;
 import java.util.List;
 
-import GoApp.Nodes;
 import GoApp.UserInterface.About.AboutTab;
 import GoApp.UserInterface.Deletion.Deletion;
 import GoApp.UserInterface.Devices.Devices;
@@ -19,7 +18,7 @@ public class MainTabs extends TabPane {
 
 	public MainTabs() {
 		
-        Nodes.setId(this);
+		setId(Identity.MAIN_TABS);
         setTabClosingPolicy(TabClosingPolicy.UNAVAILABLE);
         
         mainTabs.add(new GenerationTab());

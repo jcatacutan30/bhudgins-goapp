@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.jcraft.jsch.JSchException;
 
@@ -21,13 +20,20 @@ import JLog2.JLog;
 public class DeviceAttributeTableItemCollection
 		extends AbstractEntityCollection<DeviceAttributeTableItem> {
 
-	private AtomicBoolean _preloaded = new AtomicBoolean();
+	private boolean _preloaded = false;
 	
-	private void preload() throws Exception {
+	public DeviceAttributeTableItemCollection() {
 		
-		if (_preloaded.get())
+	}
+	
+	protected void __preload() throws Exception {
+		__preload(false);
+	}
+	
+	protected synchronized void __preload(boolean force) throws Exception {
+		
+		if (_preloaded && force == false)
 			return;
-		_preloaded.set(true);
 		
 		Map<String, Device> devices = new HashMap<>();
 		for (DeviceCase dc : DeviceCase.collection.getAll())
@@ -37,8 +43,11 @@ public class DeviceAttributeTableItemCollection
 			DeviceAttributeTableItem itm = new DeviceAttributeTableItem(device, 0L, 0L);
 			cache.put(device.getId(), itm);
 		}
-
+		
+		_preloaded = true;
+		
 		getAll();
+		
 	}
 	
 	@Override
@@ -50,8 +59,8 @@ public class DeviceAttributeTableItemCollection
 	}
 	
 	public DeviceAttributeTableItem getByOptionId(Long id) throws Exception {
-		
-		preload();
+
+		__preload();
 		
 		if (cache.values().stream().filter(dati ->
 				dati.getOptionId().equals(id)).findAny().isEmpty()) {
@@ -66,8 +75,8 @@ public class DeviceAttributeTableItemCollection
 	
 	@Override
 	public DeviceAttributeTableItem getById(Long id) throws Exception {
-		
-		preload();
+
+		__preload();
 		
 		if (!cache.containsKey(id))
 			throw new Exception("Device - " + id + " - was not found");
@@ -86,9 +95,10 @@ public class DeviceAttributeTableItemCollection
 		throw new Exception("get() is not applicable");
 	}
 
-	public Collection<DeviceAttributeTableItem> search(String q, String type) throws Exception {
+	public Collection<DeviceAttributeTableItem> search(String q, String type, boolean refreshEAV) throws Exception {
 		
-		super.get(null);
+		__preload(refreshEAV);
+		
 		Collection<DeviceAttributeTableItem> items = new ArrayList<>();
 		cache.values().stream()
 			.filter(f ->
@@ -123,12 +133,14 @@ public class DeviceAttributeTableItemCollection
 		try { deviceAttributeId = CatalogProductAttribute.getId("device"); }
 		catch (Exception exc) { JLog.printStackTrace(exc); return null; }
 		
-		return "SELECT `option_id`, `store_id`, `value_id`, `value`"
+		String query = "SELECT `option_id`, `store_id`, `value_id`, `value`"
 				+ " FROM " + MageDb.table("eav_attribute_option_value")
 				+ " LEFT JOIN " + MageDb.table("eav_attribute_option")
 					+ " USING (`option_id`)"
 				+ " WHERE `attribute_id` = " + deviceAttributeId
 				+ " ORDER BY `store_id`";
+		
+		return query;
 	}
 
 	@Override

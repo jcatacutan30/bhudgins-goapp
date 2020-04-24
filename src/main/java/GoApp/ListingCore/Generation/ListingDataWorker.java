@@ -632,8 +632,10 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("quantity_and_stock_status"), 0, 1);
 				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("tax_class_id"), 0, 2);
 				
-				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId("device"), child.getDevice().getDevice().getCode());
-				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId("case_type"), child.getDevice().getCase().getCode());
+				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId(
+						CatalogProductAttribute.DEVICE_CODE), child.getDevice().getDevice().getCode());
+				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId(
+						CatalogProductAttribute.PRODUCT_KIND_CODE), child.getProductKindCode().toLowerCase());
 				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId(designsAttribCode), child.getDesign().getCode());
 				
 				for (ExtraAttribute ea : childEA) {
@@ -798,8 +800,12 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					builder.add(item.getProductId(), CatalogProductAttribute.getId("sku"), lineup.getCode());
 					builder.add(item.getProductId(), CatalogProductAttribute.getId("status"), status.toString());
 					builder.add(item.getProductId(), CatalogProductAttribute.getId("tax_class_id"), taxClassId.toString());
-					builder.add(item.getProductId(), CatalogProductAttribute.getId("device"), devices.toString());
-					builder.add(item.getProductId(), CatalogProductAttribute.getId("case_type"), caseTypes.toString());
+					
+					builder.add(item.getProductId(), CatalogProductAttribute.getId(
+							CatalogProductAttribute.DEVICE_CODE), devices.toString());
+					
+					builder.add(item.getProductId(), CatalogProductAttribute.getId(
+							CatalogProductAttribute.PRODUCT_KIND_CODE), item.getProductKindCode());
 				}
 			}
 

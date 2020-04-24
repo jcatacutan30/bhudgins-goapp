@@ -6,6 +6,7 @@ import GoApp.ListingCore.MultipleErrorsException;
 import GoApp.ListingCore.ProgressListener;
 import GoApp.ListingCore.Generation.Generation;
 import GoApp.UserInterface.ErrorPopup;
+import GoApp.UserInterface.Identity;
 import GoApp.UserInterface.MainTabs;
 import JLog2.IJLog;
 import JLog2.JLog;
@@ -22,7 +23,6 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 	public GenerateButton() {
 
 		super("Generate");
-		Nodes.setId(this);
 		setOnAction(this);
 	}
 
@@ -92,26 +92,13 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 		
 		setControlsDisabled(true);
 		Generation.generate(this);
-		
-//		try {
-//			
-//			listingWriter = new ListingCSVWriter(
-//				Paths.get(GoApp.Setup.getPath().toString(), "output.csv"));
-//			Generation.generate(this, listingWriter);
-//		}
-//		catch (Exception exc) {
-//			
-//			Generation.stopAndReset();
-//			ErrorPopup.show(exc);
-//			setControlsDisabled(false);
-//		}
 	}
 
 	public static void setControlsDisabled(boolean e) {
 		
 		try {
 			
-			MainTabs mainTabs = (MainTabs) Nodes.getByClass(MainTabs.class);
+			MainTabs mainTabs = (MainTabs) Nodes.getById(Identity.MAIN_TABS);
 			mainTabs.unlockTabs();
 			
 			if (e) mainTabs.lockTab(GenerationTab.TAB_NAME);
@@ -122,7 +109,7 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 		}
 
 		try {
-			(Nodes.getByClass(LineupListView.class))
+			(Nodes.getById(Identity.GENERATION_LINEUP_LIST_VIEW))
 			.setDisable(e);
 		} catch (Exception exc) {
 			ErrorPopup.show(exc);
@@ -130,7 +117,7 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 		}
 		
 		try {
-			(Nodes.getByClass(LineupSearchTextField.class))
+			(Nodes.getById(Identity.GENERATION_LINEUPS_SEARCH_FIELD))
 				.setDisable(e);
 		} catch (Exception exc) {
 			ErrorPopup.show(exc);
@@ -138,7 +125,7 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 		}
 
 		try {
-			(Nodes.getByClass(DeviceListView.class))
+			(Nodes.getById(Identity.GENERATION_DEVICE_LIST_VIEW))
 			.setDisable(e);
 		} catch (Exception exc) {
 			ErrorPopup.show(exc);
@@ -146,7 +133,7 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 		}
 		
 		try {
-			(Nodes.getByClass(DeviceSearchTextField.class))
+			(Nodes.getById(Identity.GENERATION_DEVICES_SEARCH_FIELD))
 				.setDisable(e);
 		} catch (Exception exc) {
 			ErrorPopup.show(exc);
@@ -154,7 +141,7 @@ public class GenerateButton extends Button implements EventHandler<ActionEvent>,
 		}
 		
 		try {
-			(Nodes.getByClass(GenerateButton.class))
+			(Nodes.getById(Identity.GENERATION_BUTTON))
 				.setDisable(e);
 		} catch (Exception exc) {
 			ErrorPopup.show(exc);

@@ -17,9 +17,9 @@ public class Nodes {
 		return node;
 	}
 	
-	public static Node getByClass(Class<?> cls) throws Exception {
-		return getById(cls.getCanonicalName().replace(".", "_"));
-	}
+//	public static Node getByClass(Class<?> cls) throws Exception {
+//		return getById(cls.getCanonicalName().replace(".", "_"));
+//	}
 		
 	public static Window getPrimaryWindow() throws Exception {
 

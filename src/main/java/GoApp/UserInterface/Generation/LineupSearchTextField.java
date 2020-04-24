@@ -2,6 +2,7 @@ package GoApp.UserInterface.Generation;
 
 import GoApp.Nodes;
 import GoApp.UserInterface.ErrorPopup;
+import GoApp.UserInterface.Identity;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.control.TextField;
@@ -15,7 +16,6 @@ public class LineupSearchTextField extends TextField implements ChangeListener<S
 	public LineupSearchTextField(String text) {
 		
 		super(text);
-		Nodes.setId(this);
 		textProperty().addListener(this);
 	}
 
@@ -25,7 +25,7 @@ public class LineupSearchTextField extends TextField implements ChangeListener<S
 		try {
 			
 			LineupListView llv = (LineupListView)
-					Nodes.getByClass(LineupListView.class);
+					Nodes.getById(Identity.GENERATION_LINEUP_LIST_VIEW);
 			
 			llv.search(newValue);
 			

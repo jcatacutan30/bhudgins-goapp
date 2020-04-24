@@ -40,4 +40,9 @@ public class ListingVariationFacilitator extends AbstractFacilitator<Listing> {
 		JLog.printStackTrace(err);
 		individualCallback.call(items);
 	}
+
+	@Override
+	protected String getFacilitatorName() {
+		return "Listing Variation";
+	}
 }

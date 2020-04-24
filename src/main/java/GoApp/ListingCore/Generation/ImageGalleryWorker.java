@@ -145,6 +145,8 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 	
 	private void _processBatch(Collection<Listing> items) throws Exception {
 		
+		JLog.debug("Image Gallery Worker Process Batch Entry");
+		
 		if (!GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTITY_VARCHAR_IMAGES)
 				&& !GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTITY_MEDIA_GALLERY)
 				&& !GenerationConfig.isIncluded(DataType.CATALOG_PROUCT_ENTITY_MEDIA_GALLERY_VALUE)
@@ -155,7 +157,9 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 		AbstractSqlBuilder<String> builderMediaGalleryValueDelete = builderMediaGalleryValueDelete();
 		AbstractSqlBuilder<String> builderMediaGalleryValue = builderMediaGalleryValue(builderMediaGalleryValueDelete);
 		AbstractSqlBuilder<String> builderMediaGalleryValueToEntity = builderMediaGalleryValueToEntity();
-			
+
+		JLog.debug("Image Gallery Worker Process Batch Loop");
+		
 		for (Listing item : items) {
 			
 			if (GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTITY_VARCHAR_IMAGES)
@@ -169,7 +173,9 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 				item.getChildren().forEach(
 					i -> productIds.add(i.getProductId()));
 
+				JLog.debug("Removing image assignments: " + item.getLineup().toString());
 				unassignImages(productIds);
+				JLog.debug("Removed image assignments: " + item.getLineup().toString());
 			}
 
 			AbstractSqlBuilder<String> caproenmega = caProEnMeGa();
@@ -200,6 +206,8 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 					}
 				}
 			}
+
+			JLog.debug("Processing children images: " + item.getLineup().toString());
 			
 			for (Listing child : item.getChildren()) {
 
@@ -234,7 +242,6 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 				
 			item.listingProgress.incrementProgress();
 			
-
 			if (GenerationConfig.isIncluded(DataType.CATALOG_PROUCT_ENTITY_MEDIA_GALLERY_VALUE) ||
 					GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTTY_MEDIA_GALLERY_VALUE_ENTITY)) {
 				

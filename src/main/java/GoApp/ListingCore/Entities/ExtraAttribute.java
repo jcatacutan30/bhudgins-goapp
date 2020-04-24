@@ -1,5 +1,7 @@
 package GoApp.ListingCore.Entities;
 
+import org.apache.commons.text.WordUtils;
+
 import GoApp.ListingCore.Entities.Collection.ExtraAttributeCollection;
 
 public class ExtraAttribute extends AbstractEntity {
@@ -23,6 +25,12 @@ public class ExtraAttribute extends AbstractEntity {
 	
 	public Long getValueId() { return getId(); }
 	public String getValueCode() { return valueCode; }
+	
+	@Override
+	public String toString() {
+		return WordUtils.capitalizeFully(getCode()
+				.replace("-", " > ").replace("_", " "));
+	}
 
 	@Override
 	public void dispose() {

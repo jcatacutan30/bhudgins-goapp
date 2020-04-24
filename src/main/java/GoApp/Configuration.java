@@ -123,7 +123,7 @@ public class Configuration {
 		mageDatabase.addProperty("host", ssh.get("host").getAsString());
 		mageDatabase.addProperty("user", "ecell");
 		mageDatabase.addProperty("password", "elcell123$%^");
-		mageDatabase.addProperty("database", "MagentoDB");
+		mageDatabase.addProperty("database", "MagentoDBNew");
 		mageDatabase.addProperty("table_prefix", "");
 		
 		JsonObject database = new JsonObject();

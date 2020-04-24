@@ -29,6 +29,14 @@ public class Case extends AbstractEntity {
 		return colorCode;
 	}
 	
+	public String getPhoneProductKind() {
+		return "PHONE_" + getCode();
+	}
+	
+	public String getTabletProductKind() {
+		return "TABLET_" + getCode();
+	}
+	
 	public int getfeatureImageCount() {
 		return featureImageCount;
 	}

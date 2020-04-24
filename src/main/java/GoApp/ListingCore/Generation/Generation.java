@@ -16,6 +16,7 @@ import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Model.Listing;
 import GoApp.UserInterface.GoApp;
+import GoApp.UserInterface.Identity;
 import GoApp.UserInterface.Generation.DeviceListView;
 import GoApp.UserInterface.Generation.LineupListView;
 import JLog2.JLog;
@@ -219,7 +220,7 @@ public class Generation {
 					if (item.errors.size() == 0) {
 
 						imgafac.addToQueue(item);
-						JLog.info(item.getLineup() + " Queued  to catalog image setting");
+						JLog.info(item.getLineup() + " Queued to catalog image setting");
 						
 					}
 					else {
@@ -325,10 +326,10 @@ public class Generation {
 	
 	private static void process() throws Exception {
 		
-		LineupListView llv = (LineupListView) Nodes.getByClass(LineupListView.class);
+		LineupListView llv = (LineupListView) Nodes.getById(Identity.GENERATION_LINEUP_LIST_VIEW);
 		Collection<Lineup> lineups = llv.getSelectionModel().getSelectedItems();
 		
-		DeviceListView dlv = (DeviceListView) Nodes.getByClass(DeviceListView.class);
+		DeviceListView dlv = (DeviceListView) Nodes.getById(Identity.GENERATION_DEVICE_LIST_VIEW);
 		Collection<DeviceCase> devices = dlv.getSelectionModel().getSelectedItems();
 		
 		for (Lineup lineup : lineups) {

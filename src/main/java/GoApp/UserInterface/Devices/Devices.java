@@ -37,6 +37,7 @@ public class Devices extends AbstractMainTab {
 	public static final String TABLE_ID = "devices_deviceListTable";
 	public static final String DEVICE_SEARCH_FIELD_ID = "devices_deviceSearchField";
 	public static final String TYPE_COMBO_BOX_ID = "devices_typeComboBox";
+	public static final String CREATE_UPDATE_BUTTON = "devices_createUpdateButton";
 	
 	private ChangeListener<String> _stringListener = null;
 	
@@ -51,7 +52,7 @@ public class Devices extends AbstractMainTab {
 						@Override
 						public void run() {
 							
-							try { refresh(); }
+							try { refresh(false); }
 							catch (Exception exc) {
 								JLog.error(exc);
 								JLog.printStackTrace(exc);
@@ -73,7 +74,7 @@ public class Devices extends AbstractMainTab {
 	
 	@Override
 	public void onTabDisplay() throws Exception {
-		refresh();
+		refresh(true);
 	}
 
 	@Override
@@ -82,7 +83,7 @@ public class Devices extends AbstractMainTab {
 	}
 	
 	@SuppressWarnings("unchecked")
-	public void refresh() throws Exception {
+	public void refresh(boolean refreshEAV) throws Exception {
 		
 		TableView<DeviceAttributeTableItem> table =
 				(TableView<DeviceAttributeTableItem>) Nodes.getById(Devices.TABLE_ID);
@@ -92,7 +93,7 @@ public class Devices extends AbstractMainTab {
 		
 		Collection<DeviceAttributeTableItem> items
 				= DeviceAttributeTableItem.collection.search(deviceSearch.getText(),
-						typeCombo.getSelectionModel().getSelectedItem());
+						typeCombo.getSelectionModel().getSelectedItem(), refreshEAV);
 
 		table.getItems().clear();
 		table.getItems().addAll(items);
@@ -168,11 +169,11 @@ public class Devices extends AbstractMainTab {
 				@Override
 				public void onChanged(Change<? extends DeviceAttributeTableItem> c) {
 					if (c.getList().size() > 0) {
-						try { Nodes.getById("Devices_UpdateButton").setDisable(false); }
+						try { Nodes.getById(CREATE_UPDATE_BUTTON).setDisable(false); }
 						catch (Exception exc) { JLog.printStackTrace(exc); }
 					}
 					else {
-						try { Nodes.getById("Devices_UpdateButton").setDisable(true); }
+						try { Nodes.getById(CREATE_UPDATE_BUTTON).setDisable(true); }
 						catch (Exception exc) { JLog.printStackTrace(exc); }
 					}
 				}
@@ -218,7 +219,7 @@ public class Devices extends AbstractMainTab {
 		
 		Button updateBtn = new Button("Create/Update");
 		updateBtn.setDisable(true);
-		updateBtn.setId("Devices_UpdateButton");
+		updateBtn.setId(CREATE_UPDATE_BUTTON);
 		updateBtn.setOnAction(getCreateButtonHandler());
 		HBox.setMargin(updateBtn, new Insets(0, 10, 10, 0));
 		hbox.getChildren().add(updateBtn);
@@ -241,10 +242,15 @@ public class Devices extends AbstractMainTab {
 					}
 						
 					private void _run() throws Exception {
+						
+						Nodes.getById(CREATE_UPDATE_BUTTON).setDisable(true);
+						Nodes.getById(DEVICE_SEARCH_FIELD_ID).setDisable(true);
+						Nodes.getById(TYPE_COMBO_BOX_ID).setDisable(true);
 
 						@SuppressWarnings("unchecked")
 						TableView<DeviceAttributeTableItem> tbl =
 								(TableView<DeviceAttributeTableItem>) Nodes.getById(TABLE_ID);
+						tbl.setDisable(true);
 						
 						DeviceAttributeTableItem[] items = tbl.getSelectionModel()
 								.getSelectedItems().toArray(new DeviceAttributeTableItem[] {});
@@ -254,7 +260,12 @@ public class Devices extends AbstractMainTab {
 							devices.add(Device.collection.getById(item.getId()));
 						
 						DeviceAttribute.create(devices);
-						refresh();
+						refresh(true);
+						
+						tbl.setDisable(false);
+						Nodes.getById(CREATE_UPDATE_BUTTON).setDisable(false);
+						Nodes.getById(DEVICE_SEARCH_FIELD_ID).setDisable(false);
+						Nodes.getById(TYPE_COMBO_BOX_ID).setDisable(false);
 					}
 				});
 			}

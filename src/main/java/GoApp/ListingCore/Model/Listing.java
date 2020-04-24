@@ -149,6 +149,22 @@ public class Listing {
 		return deviceCase;
 	}
 	
+	public String getProductKindCode() throws OperationNotSupportedException {
+		nonParentOperation();
+		String code = "";
+		if (deviceCase.getDevice().getDeviceTypeId() == 2
+				|| deviceCase.getDevice().getDeviceTypeId() == 4)
+			code = "tablet";
+		else if (deviceCase.getDevice().getDeviceTypeId() == 1
+				|| deviceCase.getDevice().getDeviceTypeId() == 3
+				|| deviceCase.getDevice().getDeviceTypeId() == 9)
+			code = "phone";
+		else if (deviceCase.getDevice().getDeviceTypeId() == 17)
+			code = "macbook";
+		
+		return code + "_" + deviceCase.getCase().getCode();
+	}
+	
 	public Lineup getLineup() {
 		return lineup;
 	}

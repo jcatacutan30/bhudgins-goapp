@@ -2,13 +2,12 @@ package GoApp.ListingCore.Entities;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Map;
 
 import GoApp.ListingCore.Entities.Collection.LineupCollection;
 import GoApp.ListingCore.Model.Language;
 import GoApp.ListingCore.Model.Titled;
 
-public class Lineup extends ExtraEntity implements Titled, AbstractExtraAttribute {
+public class Lineup extends ExtraEntity implements Titled {
 	
 	public static LineupCollection collection = new LineupCollection();
 	private HashMap<Language, Collection<String>> titlesCache = new HashMap<>();

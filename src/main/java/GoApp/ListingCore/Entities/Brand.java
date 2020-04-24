@@ -5,7 +5,7 @@ import java.util.Collection;
 
 import GoApp.ListingCore.Entities.Collection.BrandCollection;
 
-public class Brand extends ExtraEntity implements AbstractExtraAttribute {
+public class Brand extends ExtraEntity {
 	
 	public static BrandCollection collection = new BrandCollection();
 

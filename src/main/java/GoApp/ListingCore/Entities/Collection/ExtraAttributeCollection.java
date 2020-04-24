@@ -47,12 +47,21 @@ public class ExtraAttributeCollection extends AbstractEntityCollection<ExtraAttr
 	@Override
 	protected String getSql(Collection<String> wheres) {
 
-		StringBuilder sql = new StringBuilder("SELECT `eav`.`EntityID`, `a`.`AttributeID`,")
-				.append(" `a`.`Code` AS `AttributeCode`, `av`.`AttributeValueID`, `av`.`Code` AS `ValueCode`")
-				.append(" FROM `cfxb2b_db`.`magento_entity_attribute_value` AS `eav`")
-				.append(" LEFT JOIN `cfxb2b_db`.`magento_attribute_value` AS `av` USING (`AttributeValueID`)")
-				.append(" LEFT JOIN `cfxb2b_db`.`magento_attribute` AS `a` USING (`AttributeID`)")
-				.append(" WHERE `EntityAttributeValueID` IS NOT NULL");
+		StringBuilder sql = new StringBuilder("SELECT `a`.`AttributeID`,");
+
+		if (wheres != null && wheres.size() > 0
+				&& String.join(" ", wheres).contains("Entity"))
+			sql.append(" `eav`.`EntityTypeID`, `eav`.`EntityID`,");
+					
+		sql.append(" `a`.`Code` AS `AttributeCode`, `av`.`AttributeValueID`, `av`.`Code` AS `ValueCode`")
+				.append(" FROM `cfxb2b_db`.`magento_attribute_value` AS `av`");
+		
+		if (wheres != null && wheres.size() > 0
+				&& String.join(" ", wheres).contains("Entity"))
+			sql.append(" LEFT JOIN `cfxb2b_db`.`magento_entity_attribute_value` AS `eav` USING (`AttributeValueID`)");
+		
+		sql.append(" LEFT JOIN `cfxb2b_db`.`magento_attribute` AS `a` USING (`AttributeID`)")
+				.append(" WHERE `AttributeValueID` IS NOT NULL");
 		
 		if (wheres != null && wheres.size() > 0) {
 			for (String where : wheres)

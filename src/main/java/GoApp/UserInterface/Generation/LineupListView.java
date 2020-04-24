@@ -4,11 +4,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 
-import GoApp.Nodes;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.UserInterface.ErrorPopup;
-import GoApp.UserInterface.GoApp;
-import JLog2.JLog;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -23,7 +20,6 @@ public class LineupListView extends ListView<Lineup> {
 	public LineupListView() {
 
 		getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-		Nodes.setId(this);
 	}
 	
 	public synchronized void search(String query) {

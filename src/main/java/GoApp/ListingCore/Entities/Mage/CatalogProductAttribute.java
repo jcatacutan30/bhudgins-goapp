@@ -15,6 +15,9 @@ import JLog2.JLog;
 
 public class CatalogProductAttribute {
 	
+	public static final String DEVICE_CODE = "device";
+	public static final String PRODUCT_KIND_CODE = "product_kind";
+	
 	private static Map<String, Long> all = new HashMap<>();
 	private static AtomicBoolean isLoaded = new AtomicBoolean();
 	

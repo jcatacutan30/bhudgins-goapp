@@ -39,4 +39,9 @@ public class ListingDataFacilitator extends AbstractFacilitator<Listing> {
 		JLog.printStackTrace(err);
 		individualCallback.call(items);
 	}
+
+	@Override
+	protected String getFacilitatorName() {
+		return "Listing Data";
+	}
 }

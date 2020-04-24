@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.DeviceCase;
+import JLog2.JLog;
 
 public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 

@@ -6,9 +6,6 @@ import GoApp.ListingCore.Entities.ExtraEntity;
 import GoApp.ListingCore.Entities.ExtraEntityType;
 import GoApp.UserInterface.AbstractMainTab;
 import GoApp.UserInterface.ErrorPopup;
-import GoApp.UserInterface.Devices.DeviceAttributeTableItem;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -16,10 +13,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -58,6 +55,7 @@ public class ExtraAttributesTab extends AbstractMainTab {
 			ExtraEavLoader.refreshEavList();
 			ExtraEavLoader.refreshEntityTypeList();
 			ExtraEavLoader.refreshEntityList();
+			ExtraEavLoader.refreshAttributeValueList();
 		}
 		catch (Exception exc) {
 			ErrorPopup.show(exc);
@@ -71,10 +69,9 @@ public class ExtraAttributesTab extends AbstractMainTab {
 		
 		VBox pane_right = new VBox();
 		HBox.setMargin(pane_right, new Insets(10));
-//		HBox.setHgrow(pane_left, Priority.ALWAYS);
 		
 		VBox pane_left = getPaneLeft();
-		pane_left.minWidthProperty().bind(pane.widthProperty().multiply(0.35));
+		pane_left.minWidthProperty().bind(pane.widthProperty().multiply(0.40));
 		
 		pane.getChildren().addAll(pane_left, pane_right);
 		
@@ -84,6 +81,7 @@ public class ExtraAttributesTab extends AbstractMainTab {
 		
 		Button assignBtn = new Button("Assign");
 		assignBtn.setId(ASSIGN_BUTTON_ID);
+		assignBtn.setOnAction(ExtraEavLoader.assignHandler());
 		assignBtn.prefWidthProperty().bind(pane_right.widthProperty());
 		VBox.setMargin(assignBtn, new Insets(10, 0, 0, 0));
 		
@@ -100,15 +98,13 @@ public class ExtraAttributesTab extends AbstractMainTab {
 		HBox.setMargin(pane_left, new Insets(10, 5, 10, 10));
 		HBox.setHgrow(pane_left, Priority.ALWAYS);
 		
-//		Label eavLabel = new Label("Assigned Entity Attributes");
-//		VBox.setMargin(eavLabel, new Insets(10, 0, 10, 0));
 		
 		TextField searchField = new TextField();
 		searchField.setId(EAV_SEARCH_FIELD_ID);
 		searchField.setPromptText("Search Assigned Attributes");
 		VBox.setMargin(searchField, new Insets(0, 0, 5, 0));
 		
-		// TODO Change to ExtraEntityAttributeValue
+		
 		TableView<ExtraEav> eavList = createEavTable();
 		VBox.setVgrow(eavList, Priority.ALWAYS);
 		
@@ -120,11 +116,12 @@ public class ExtraAttributesTab extends AbstractMainTab {
 	private TableView<ExtraEav> createEavTable() {
 		
 		TableView<ExtraEav> table = new TableView<>();
+		table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 		
-		double vScrollWidth = 20D;
+		double vScrollWidth = 5D;
         
         TableColumn<ExtraEav, String> device = new TableColumn<>("Type");
-        device.prefWidthProperty().bind(table.widthProperty().subtract(vScrollWidth).multiply(.5));
+        device.prefWidthProperty().bind(table.widthProperty().subtract(vScrollWidth).multiply(.2));
         device.setCellValueFactory(f -> {
 			try { return f.getValue().getEntityType().nameProperty(); }
 			catch (Exception e) {
@@ -134,7 +131,7 @@ public class ExtraAttributesTab extends AbstractMainTab {
 		});
         
         TableColumn<ExtraEav, String> deviceType = new TableColumn<>("Entity");
-        deviceType.prefWidthProperty().bind(table.widthProperty().subtract(vScrollWidth).multiply(.2));
+        deviceType.prefWidthProperty().bind(table.widthProperty().subtract(vScrollWidth).multiply(.3));
         deviceType.setCellValueFactory(f -> {
 			try { return f.getValue().getEntity().codeProperty(); }
 			catch (Exception e) {
@@ -144,7 +141,7 @@ public class ExtraAttributesTab extends AbstractMainTab {
 		});
         
         TableColumn<ExtraEav, String> mageDetails = new TableColumn<>("Attribute");
-        mageDetails.prefWidthProperty().bind(table.widthProperty().subtract(vScrollWidth).multiply(.3));
+        mageDetails.prefWidthProperty().bind(table.widthProperty().subtract(vScrollWidth).multiply(.5));
         mageDetails.setCellValueFactory(f -> {
 			try { return f.getValue().getAttributeValue().nameProperty(); }
 			catch (Exception e) {
@@ -180,6 +177,7 @@ public class ExtraAttributesTab extends AbstractMainTab {
 		VBox.setMargin(searchField, new Insets(0, 0, 5, 0));
 		
 		ListView<ExtraAttribute> listView = new ListView<>();
+		listView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 		listView.setId(AV_LIST_VIEW_ID);
 		
 		
@@ -191,6 +189,7 @@ public class ExtraAttributesTab extends AbstractMainTab {
 	public VBox getPaneE() {
 		
 		VBox pane_e = new VBox();
+		pane_e.minWidthProperty().set(250);
 		pane_e.setAlignment(Pos.CENTER);
 		HBox.setHgrow(pane_e, Priority.NEVER);
 		
@@ -201,12 +200,6 @@ public class ExtraAttributesTab extends AbstractMainTab {
 		eets.setId(ET_COMBO_BOX_ID);
 		eets.prefWidthProperty().bind(pane_e.widthProperty());
 		VBox.setMargin(eets, new Insets(0, 0, 5, 0));
-		eets.setOnAction(new EventHandler<ActionEvent>() {
-			public void handle(ActionEvent event) {
-				try { ExtraEavLoader.refreshEntityList(); }
-				catch(Exception exc) { ErrorPopup.show(exc); }
-			}
-		});
 		
 		TextField eeSearch = new TextField();
 		eeSearch.setId(ET_SEARCH_FIELD_ID);
@@ -214,6 +207,7 @@ public class ExtraAttributesTab extends AbstractMainTab {
 		VBox.setMargin(eeSearch, new Insets(0, 0, 5, 0));
 
 		ListView<ExtraEntity> ees = new ListView<>();
+		ees.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 		ees.setId(E_LIST_VIEW_ID);
 
 		pane_e.getChildren().addAll(eets, eeSearch, ees);

@@ -23,6 +23,7 @@ public class ImageGalleryFacilitator extends AbstractFacilitator<Listing> {
 
 	@Override
 	protected AbstractWorker<Listing> createQueueWorker() {
+		JLog.debug("Create Image Gallery Worker");
 		return new ImageGalleryWorker(this);
 	}
 	
@@ -38,6 +39,11 @@ public class ImageGalleryFacilitator extends AbstractFacilitator<Listing> {
 		JLog.error(err);
 		JLog.printStackTrace(err);
 		individualCallback.call(items);
+	}
+
+	@Override
+	protected String getFacilitatorName() {
+		return "Image Gallery";
 	}
 
 }

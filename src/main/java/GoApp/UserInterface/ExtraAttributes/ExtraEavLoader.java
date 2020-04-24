@@ -9,6 +9,7 @@ import GoApp.Nodes;
 import GoApp.ListingCore.Entities.Brand;
 import GoApp.ListingCore.Entities.Design;
 import GoApp.ListingCore.Entities.Device;
+import GoApp.ListingCore.Entities.ExtraAttribute;
 import GoApp.ListingCore.Entities.ExtraEav;
 import GoApp.ListingCore.Entities.ExtraEntity;
 import GoApp.ListingCore.Entities.ExtraEntityType;
@@ -16,10 +17,14 @@ import GoApp.ListingCore.Entities.Lineup;
 import GoApp.UserInterface.ErrorPopup;
 import JLog2.JLog;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.geometry.Insets;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 
 public class ExtraEavLoader {
 	
@@ -29,8 +34,17 @@ public class ExtraEavLoader {
 		ComboBox<ExtraEntityType> eets = (ComboBox<ExtraEntityType>)
 				Nodes.getById(ExtraAttributesTab.ET_COMBO_BOX_ID);
 		
+		eets.setOnAction(null);
+		
 		eets.getItems().clear();
 		eets.getItems().addAll(ExtraEntityType.collection.getAll());
+
+		eets.setOnAction(new EventHandler<ActionEvent>() {
+			public void handle(ActionEvent event) {
+				try { ExtraEavLoader.refreshEntityList(); }
+				catch(Exception exc) { ErrorPopup.show(exc); }
+			}
+		});
 		
 		eets.getSelectionModel().select(0);
 	}
@@ -150,5 +164,64 @@ public class ExtraEavLoader {
 			else if (eet.getCode().equals(ExtraEntityType.DEVICE_BRAND))
 				Device.collection.getByIds(entities.get(eetId));
 		}
+	}
+
+	public static void refreshAttributeValueList() throws Exception {
+
+		TextField searchField = (TextField) Nodes.getById(ExtraAttributesTab.AV_SEARCH_FIELD_ID);
+		String q = searchField.getText();
+		
+		@SuppressWarnings("unchecked")
+		ListView<ExtraAttribute> listView = (ListView<ExtraAttribute>)
+				Nodes.getById(ExtraAttributesTab.AV_LIST_VIEW_ID);
+		listView.getItems().clear();
+		
+		if (q.length() == 0)
+			listView.getItems().addAll(ExtraAttribute.collection.getAll());
+		
+		else {
+			for (ExtraAttribute ez : ExtraAttribute.collection.getAll()) {
+				if (ez.getName().contains(q))
+					listView.getItems().add(ez);
+			}
+		}
+	}
+
+	public static EventHandler<ActionEvent> assignHandler() {
+		return new EventHandler<ActionEvent>() {
+			@SuppressWarnings("unchecked")
+			@Override
+			public void handle(ActionEvent event) {
+				
+				ListView<ExtraAttribute> attributeValueListView = null;
+				ListView<ExtraEntity> entityListView = null ;
+
+				try {
+					
+					attributeValueListView = (ListView<ExtraAttribute>)
+							Nodes.getById(ExtraAttributesTab.AV_LIST_VIEW_ID);
+	
+					entityListView = (ListView<ExtraEntity>)
+							 Nodes.getById(ExtraAttributesTab.E_LIST_VIEW_ID);
+				}
+				catch (Exception exc) {
+					ErrorPopup.show(exc);
+					return;
+				}
+				
+				Collection<ExtraAttribute> eas = attributeValueListView
+						.getSelectionModel().getSelectedItems();
+				
+				for (ExtraEntity ee : entityListView
+						.getSelectionModel().getSelectedItems()) {
+					
+					try { ee.assignAttributes(eas); }
+					catch (Exception exc) {
+						ErrorPopup.show(exc);
+						return;
+					}
+				}
+			}
+		};
 	}
 }

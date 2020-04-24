@@ -10,6 +10,8 @@ import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.UserInterface.AbstractMainTab;
 import GoApp.UserInterface.ErrorPopup;
+import GoApp.UserInterface.Identity;
+import JLog2.JLog;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -22,8 +24,6 @@ import javafx.scene.layout.VBox;
 
 public class GenerationTab extends AbstractMainTab {
 
-	public static final String DEVICE_LIST_VIEW_ID = "GenerationTab_DeviceListView";
-	public static final String LINEUP_LIST_VIEW_ID = "GenerationTab_LineupListView";
 	public static final String TAB_NAME = "Generate";
 	
 	@Override
@@ -47,15 +47,17 @@ public class GenerationTab extends AbstractMainTab {
 	public void onTabDisplay() throws Exception {
 		
 		Collection<DeviceCase> devices = DeviceCase.collection.getAll();
+		JLog.debug("Found " + devices.size() + " devices");
 		DeviceListView.filterUnset(devices);
+		JLog.debug(devices.size() + " items remaining after filter");
 		
-		((DeviceListView) Nodes.getById(DEVICE_LIST_VIEW_ID)).updateItems(devices);
+		((DeviceListView) Nodes.getById(Identity.GENERATION_DEVICE_LIST_VIEW)).updateItems(devices);
 		
 		Collection<Lineup> lineups = new ArrayList<>();
 		try { lineups = Lineup.collection.getAll(); }
 		catch (Exception exc) { ErrorPopup.show(exc); }
 		
-		((LineupListView) Nodes.getById(LINEUP_LIST_VIEW_ID)).updateItems(lineups);
+		((LineupListView) Nodes.getById(Identity.GENERATION_LINEUP_LIST_VIEW)).updateItems(lineups);
 	}
 	
 	@Override
@@ -93,7 +95,8 @@ public class GenerationTab extends AbstractMainTab {
 		progressBar.setMaxWidth(Double.MAX_VALUE);
 		HBox.setHgrow(progressBar, Priority.ALWAYS);
 		
-		Button generateButton = new GenerateButton();
+		GenerateButton generateButton = new GenerateButton();
+		generateButton.setId(Identity.GENERATION_BUTTON);
 		HBox.setMargin(generateButton, new Insets(0, 0, 0, 10));
 		HBox.setHgrow(generateButton, Priority.NEVER);
 
@@ -109,11 +112,12 @@ public class GenerationTab extends AbstractMainTab {
 		vbox.setPadding(new Insets(0, 0, 0, 10));
 		
 		DeviceSearchTextField search = new DeviceSearchTextField();
+		search.setId(Identity.GENERATION_DEVICES_SEARCH_FIELD);
 		VBox.setMargin(search, new Insets(0, 0, 10, 0));
 		vbox.getChildren().add(search);
 		
 		DeviceListView devices = new DeviceListView();
-		devices.setId(DEVICE_LIST_VIEW_ID);
+		devices.setId(Identity.GENERATION_DEVICE_LIST_VIEW);
 		vbox.getChildren().add(devices);
 		
 		return vbox;
@@ -125,11 +129,13 @@ public class GenerationTab extends AbstractMainTab {
 		VBox vbox = new VBox();
 		
 		LineupSearchTextField search = new LineupSearchTextField();
+		search.setId(Identity.GENERATION_LINEUPS_SEARCH_FIELD);
 		VBox.setMargin(search, new Insets(0, 0, 10, 0));
 		vbox.getChildren().add(search);
 		
 		LineupListView lineups = new LineupListView();
-		lineups.setId(LINEUP_LIST_VIEW_ID);
+		Nodes.setId(lineups);
+		lineups.setId(Identity.GENERATION_LINEUP_LIST_VIEW);
 		vbox.getChildren().add(lineups);
 		
 		return vbox;

@@ -79,7 +79,7 @@ public class LineupAttribute {
 		Collection<String> attributeCodes = new ArrayList<>();
 		attributeCodes.add(lineupAttributeCode);
 		attributeCodes.add("device");
-		attributeCodes.add("case_type");
+		attributeCodes.add("product_kind");
 		attributeCodes.add("device_brand");
 		
 		for (ExtraAttribute ea : eas) {

@@ -58,11 +58,19 @@ public class Image {
 		return deviceCases.stream().findAny().get();
 	}
 	
+	private static Map<Long, Map<Long, Map<String, Collection<DeviceCase>>>> asmdcCache =
+			new HashMap<>();
+	
 	/*
 	 * Get Available Static & Main DeviceCase
 	 *  
 	 */
 	private static Map<String, Collection<DeviceCase>> getASMDC(Brand brand, Lineup lineup) throws Exception {
+		
+		if (asmdcCache.containsKey(brand.getId()) &&
+				asmdcCache.get(brand.getId()).containsKey(lineup.getId()))
+			return asmdcCache.get(brand.getId()).get(lineup.getId());
+		
 		
 		StringBuilder sql = new StringBuilder("SELECT `ProductColorID`, `MainUnitID`, `StaticUnitID`")
 				.append(" FROM `headcase`.`tblDesignProductAvailability` AS `dpa`")
@@ -110,6 +118,12 @@ public class Image {
 			asmdc.get("main").addAll(DeviceCase.collection
 					.getByCaseAndDevice(cid, mdid));
 		}
+		
+		if (!asmdcCache.containsKey(brand.getId()))
+			asmdcCache.put(brand.getId(), new HashMap<>());
+		
+		if (!asmdcCache.get(brand.getId()).containsKey(lineup.getId()))
+			asmdcCache.get(brand.getId()).put(lineup.getId(), asmdc);
 		
 		return asmdc;
 	}

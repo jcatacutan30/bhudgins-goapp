@@ -23,7 +23,7 @@ public class CaseTypeAttributeOption extends AbstractEntity {
 	
 	public CaseTypeAttributeOption(String value, String name) throws Exception {
 		
-		super(0L, "attribute.caseType", value);
+		super(0L, "attribute.productType", value);
 		this.value = value;
 		this.name = name;
 		refresh();
@@ -54,7 +54,7 @@ public class CaseTypeAttributeOption extends AbstractEntity {
 	
 	public CaseTypeAttributeOption(Long optionId, Long valueId, Long storeId, String value) {
 		
-		super(optionId, "attribute.caseType", value);
+		super(optionId, "attribute.productType", value);
 		
 		this.valueId = valueId;
 		this.storeId = storeId;
