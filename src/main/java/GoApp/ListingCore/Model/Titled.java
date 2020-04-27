@@ -72,7 +72,7 @@ public interface Titled {
 			loadTitles();
 		
 		if (!getTitles().containsKey(lang) || getTitles().get(lang).size() == 0)
-			throw new NameNotFoundException("Lineup title for " + lang.name() + " does not exist");
+			throw new NameNotFoundException("Title for " + lang.name() + " does not exist");
 		
 		return getTitles().get(lang);
 	}
