@@ -116,7 +116,9 @@ public class DeviceListView extends ListView<DeviceCase> {
 				remove.add(dc);
 		}
 		
-		for (DeviceCase dc : remove)
+		for (DeviceCase dc : remove) {
+			// JLog.debug("Removed " + dc.toString());
 			devices.remove(dc);
+		}
 	}
 }

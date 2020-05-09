@@ -67,6 +67,7 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 	protected String getSql(Collection<String> wheres) {
 
 		String query = "SELECT * FROM `cfxb2b_db`.`brands`"
+				+ " LEFT JOIN `cfxb2b_db`.`brand_code` USING (`BrandID`)"
 				+ " LEFT JOIN `cfxb2b_db`.`brand_titles` USING (`BrandID`)"
 				+ " WHERE `BrandStatus` = 1 AND `Title` IS NOT NULL";
 		
@@ -91,7 +92,7 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 		
 		return new Brand(
 				dq.getLong("BrandID"),
-				dq.getString("Label"),
+				dq.getString("Code"),
 				dq.getString("Name"),
 				dq.getBoolean("HasMaxSizePackaging"),
 				dq.getBoolean("IsCustom"),
