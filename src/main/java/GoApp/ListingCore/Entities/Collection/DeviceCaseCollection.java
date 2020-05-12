@@ -4,6 +4,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import DataQuery.DataQuery;
@@ -13,7 +15,7 @@ import JLog2.JLog;
 public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 
 	@Override
-	public synchronized DeviceCase getById(Long id) throws Exception {
+	public synchronized DeviceCase getById(Long id, Map<String, String> options) throws Exception {
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
@@ -26,7 +28,7 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("GroupingID = " + id);
 		
-		Collection<DeviceCase> items = get(wheres);
+		Collection<DeviceCase> items = get(wheres, options);
 		
 		if (items.size() == 0)
 			throw new Exception("Device with id - " + id + " - was not found");
@@ -46,21 +48,21 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 		Collection<String> wheres = new ArrayList<>();
 		wheres.add("`ProductColorID` = " + cid);
 		wheres.add("`UnitID` = " + did);
-		
-		return get(wheres);
+	
+		return get(wheres, new HashMap<>());
 	}
 	
 	@Override
 	public Collection<DeviceCase> getAll() throws Exception {
 		
 		Collection<String> wheres = new ArrayList<>();
-		wheres.add("ProductCode NOT IN ('FD', '34', '37', '52', '53', '55', '69', '70', '71', '72', '76', '77', '86')");
+		wheres.add("ProductCode NOT IN ('FD', '34', '37', '52', '53', '55', '69', '70', '71', '72', '76', '77', '86', '88')");
 		
-		return get(wheres);
+		return get(wheres, new HashMap<>());
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {	}
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception {	}
 
 	public Collection<DeviceCase> search(String qry) throws Exception {
 
@@ -90,7 +92,7 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 	}
 	
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 		
 		String query = "SELECT"
 				+ " `GroupingID`,"
@@ -123,7 +125,7 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 	}
 
 	@Override
-	protected DeviceCase objectify(DataQuery dq) throws SQLException, Exception {
+	protected DeviceCase objectify(DataQuery dq, Map<String, String> options) throws SQLException, Exception {
 		
 		return new DeviceCase(
 			dq.getLong("GroupingID"),

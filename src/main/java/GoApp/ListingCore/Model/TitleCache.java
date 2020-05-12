@@ -5,6 +5,7 @@ import java.rmi.NoSuchObjectException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map;
 
 /**
  * <h1>Title Cache</h1>
@@ -28,16 +29,18 @@ public interface TitleCache {
 	 * @param title
 	 * @throws NullPointerException
 	 */
-	default void addTitle(Long entityId, Language language, String title) throws NullPointerException {
+	default void addTitle(Long entityId, Language language,
+			String title, Map<String, String> options) throws NullPointerException {
+
+		if (options.containsKey("requireTitle")
+				&& options.get("requireTitle") == "true" && title == null)
+			throw new NullPointerException("Title cannot be null");
 		
 		if (!getTitleCache().containsKey(entityId))
 			getTitleCache().put(entityId, new HashMap<>());
 		
 		if (!getTitleCache().get(entityId).containsKey(language))
 			getTitleCache().get(entityId).put(language, new ArrayList<>());
-		
-		if (title == null)
-			throw new NullPointerException("Title cannot be null");
 		
 		getTitleCache().get(entityId).get(language).add(title);
 	}
@@ -50,8 +53,9 @@ public interface TitleCache {
 	 * @throws NotActiveException
 	 * @throws NullPointerException
 	 */
-	default void addTitle(Long entityId, Long languageId, String title) throws NotActiveException, NullPointerException {
-		addTitle(entityId, Language.byId(languageId), title);
+	default void addTitle(Long entityId, Long languageId, String title,
+			Map<String, String> options) throws NotActiveException, NullPointerException {
+		addTitle(entityId, Language.byId(languageId), title, options);
 	}
 	
 	/**

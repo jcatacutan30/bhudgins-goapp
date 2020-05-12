@@ -17,7 +17,7 @@ public class ListingVariationFacilitator extends AbstractFacilitator<Listing> {
 			AbstractCallback<Listing> individualCallback) {
 		
 		super(executor, callback, null);
-		setMaxThreads(5);
+		setMaxThreads(2);
 		setQueueSizeLimit(20);
 		this.individualCallback = individualCallback;
 	}

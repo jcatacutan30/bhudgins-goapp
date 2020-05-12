@@ -3,6 +3,7 @@ package GoApp.ListingCore.Entities.Collection;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map;
 
 import DataQuery.DataQuery;
 import GoApp.Configuration;
@@ -13,19 +14,21 @@ public abstract class AbstractEntityCollection<T extends AbstractEntity> {
 	protected Boolean enableCache = true;
 	protected HashMap<Long, T> cache = new HashMap<>();
 	
-	protected Collection<T> get (Collection<String> wheres) throws Exception {
-		return query(getSql(wheres));
+	protected Collection<T> get (Collection<String> wheres,
+			Map<String, String> options) throws Exception {
+		String sql = getSql(wheres, options);
+		return query(sql, options);
 	}
 	
-	public abstract T getById(Long id) throws Exception;
+	public abstract T getById(Long id, Map<String, String> options) throws Exception;
 	
-	public abstract Collection<T> getAll() throws Exception;
+	public abstract Collection<T> getAll(Map<String, String> options) throws Exception;
 
-	protected abstract String getSql(Collection<String> wheres);
+	protected abstract String getSql(Collection<String> wheres, Map<String, String> options);
 	
-	protected abstract void processData(DataQuery dq) throws Exception;
+	protected abstract void processData(DataQuery dq, Map<String, String> options) throws Exception;
 	
-	protected abstract T objectify(DataQuery dq) throws SQLException, Exception;
+	protected abstract T objectify(DataQuery dq, Map<String, String> options) throws SQLException, Exception;
 
 	protected void setCacheEnabled(Boolean e) {
 	
@@ -52,7 +55,7 @@ public abstract class AbstractEntityCollection<T extends AbstractEntity> {
 		return dq;
 	}
 	
-	private Collection<T> query(String sql) throws Exception {
+	private Collection<T> query(String sql, Map<String, String> options) throws Exception {
 		
 		DataQuery dq = getConnection();
 		
@@ -62,8 +65,8 @@ public abstract class AbstractEntityCollection<T extends AbstractEntity> {
 		
 		while (dq.next()) {
 			
-			processData(dq);
-			T item = objectify(dq);
+			processData(dq, options);
+			T item = objectify(dq, options);
 			addToCache(item);
 			items.put(item.getId(), item);
 		}

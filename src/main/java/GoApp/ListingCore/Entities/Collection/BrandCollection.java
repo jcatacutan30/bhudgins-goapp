@@ -4,6 +4,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.Brand;
@@ -15,12 +16,16 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 	HashMap<Long, HashMap<Language, Collection<String>>> titlesCache = new HashMap<>();
 	
 	@Override
-	public Brand getById(Long id) throws Exception {
+	public Brand getById(Long id, Map<String, String> options) throws Exception {
 		
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("BrandID = " + id);
 		
-		Collection<Brand> items = get(wheres);
+		if (options.containsKey("requireTitle") &&
+				options.get("requireTitle") == "true")
+			wheres.add("Title IS NOT NULL");
+		
+		Collection<Brand> items = get(wheres, options);
 		
 		if (items.size() == 0)
 			throw new Exception("Brand with id - " + id + " - was not found");
@@ -47,7 +52,7 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("`BrandID` IN (" + String.join(",", idsStr) + ")");
 		
-		items.addAll(get(wheres));
+		items.addAll(get(wheres, new HashMap<String, String>()));
 		if (items.size() < ids.size()) {
 			throw new Exception("Brands found "+ items.size()
 				+ " is less than required " + ids.size());
@@ -58,18 +63,18 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 
 
 	@Override
-	public Collection<Brand> getAll() throws Exception {
-		return get(null);
+	public Collection<Brand> getAll(Map<String, String> options) throws Exception {
+		return get(null, options);
 	}
 
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 
 		String query = "SELECT * FROM `cfxb2b_db`.`brands`"
 				+ " LEFT JOIN `cfxb2b_db`.`brand_code` USING (`BrandID`)"
 				+ " LEFT JOIN `cfxb2b_db`.`brand_titles` USING (`BrandID`)"
-				+ " WHERE `BrandStatus` = 1 AND `Title` IS NOT NULL";
+				+ " WHERE `BrandStatus` = 1";
 		
 		if (wheres != null && wheres.size() > 0) {
 			for (String where : wheres)
@@ -80,15 +85,15 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception {
 		
 		addTitle(dq.getLong("BrandID"),
 				dq.getLong("LanguageID"),
-				dq.getString("Title"));
+				dq.getString("Title"), options);
 	}
 
 	@Override
-	protected Brand objectify(DataQuery dq) throws SQLException {
+	protected Brand objectify(DataQuery dq, Map<String, String> options) throws SQLException {
 		
 		return new Brand(
 				dq.getLong("BrandID"),

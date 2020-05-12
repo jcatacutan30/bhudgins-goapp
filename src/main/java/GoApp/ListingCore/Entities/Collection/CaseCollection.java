@@ -3,6 +3,7 @@ package GoApp.ListingCore.Entities.Collection;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.Case;
@@ -15,10 +16,10 @@ public class CaseCollection extends AbstractEntityCollection<Case> implements Ti
 			Collection<String>>> titlesCache = new HashMap<>();
 	
 	@Override
-	public synchronized Case getById(Long caseId) throws Exception {
+	public synchronized Case getById(Long caseId, Map<String, String> options) throws Exception {
 		
 		if (!cache.containsKey(caseId))
-			getAll();
+			getAll(options);
 		
 		if (!cache.containsKey(caseId))
 			throw new Exception("Case - " + caseId + " - was not found");
@@ -27,8 +28,8 @@ public class CaseCollection extends AbstractEntityCollection<Case> implements Ti
 	}
 
 	@Override
-	public synchronized Collection<Case> getAll() throws Exception {
-		return get(null);
+	public synchronized Collection<Case> getAll(Map<String, String> options) throws Exception {
+		return get(null, options);
 	}
 
 	public synchronized Case getByCodes(String type, String color) throws Exception {
@@ -46,7 +47,7 @@ public class CaseCollection extends AbstractEntityCollection<Case> implements Ti
 	}
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 		
 		String sql = "SELECT *"
 				+ " FROM `cfxb2b_db`.`uv_product_colors`"
@@ -67,15 +68,15 @@ public class CaseCollection extends AbstractEntityCollection<Case> implements Ti
 	}
 	
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception {
 		
 		addTitle(dq.getLong("ProductColorID"),
 				dq.getLong("LanguageID"),
-				dq.getString("Keyword"));
+				dq.getString("Keyword"), options);
 	}
 	
 	@Override
-	protected Case objectify(DataQuery dq) throws SQLException {
+	protected Case objectify(DataQuery dq, Map<String, String> options) throws SQLException {
 		
 		return new Case(dq.getLong("ProductColorID"),
 				dq.getString("ProductCode"), dq.getString("ColorCode"),

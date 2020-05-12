@@ -160,8 +160,11 @@ public class Image {
 
 		
 		Brand fpBrand = brand;
-		if (brand.getId() != brand.getFeaturePhotoBrandId())
-			Brand.collection.getById(brand.getFeaturePhotoBrandId());
+		if (brand.getId() != brand.getFeaturePhotoBrandId()) {
+			Map<String, String> options = new HashMap<>();
+			options.put("requireTitle", "false");
+			Brand.collection.getById(brand.getFeaturePhotoBrandId(), options);
+		}
 		
 		int ctr = 1;
 		for (; ctr <= staticCase.getfeatureImageCount(); ctr++) {
