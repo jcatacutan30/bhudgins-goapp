@@ -35,7 +35,7 @@ public class CaseCollection extends AbstractEntityCollection<Case> implements Ti
 	public synchronized Case getByCodes(String type, String color) throws Exception {
 		
 		if (cache.isEmpty())
-			getAll();
+			getAll(new HashMap<>());
 		
 		for (Case ctc : cache.values()) {
 			if (ctc.getTypeCode().equalsIgnoreCase(type)

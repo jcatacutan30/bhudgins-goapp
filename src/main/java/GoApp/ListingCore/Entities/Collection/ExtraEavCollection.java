@@ -2,6 +2,7 @@ package GoApp.ListingCore.Entities.Collection;
 
 import java.sql.SQLException;
 import java.util.Collection;
+import java.util.Map;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.ExtraEav;
@@ -9,12 +10,12 @@ import GoApp.ListingCore.Entities.ExtraEav;
 public class ExtraEavCollection extends AbstractEntityCollection<ExtraEav> {
 
 	@Override
-	public ExtraEav getById(Long id) throws Exception {
+	public ExtraEav getById(Long id, Map<String, String> options) throws Exception {
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
 		
-		get(null);
+		get(null, options);
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
@@ -23,12 +24,12 @@ public class ExtraEavCollection extends AbstractEntityCollection<ExtraEav> {
 	}
 
 	@Override
-	public Collection<ExtraEav> getAll() throws Exception {
-		return get(null);
+	public Collection<ExtraEav> getAll(Map<String, String> options) throws Exception {
+		return get(null, options);
 	}
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 		
 		StringBuilder sql = new StringBuilder("SELECT * FROM `cfxb2b_db`.`magento_entity_attribute_value` AS `eav`")
 //				.append(" LEFT JOIN (")
@@ -53,10 +54,10 @@ public class ExtraEavCollection extends AbstractEntityCollection<ExtraEav> {
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception { /* Nothing */ }
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception { /* Nothing */ }
 
 	@Override
-	protected ExtraEav objectify(DataQuery dq) throws SQLException, Exception {
+	protected ExtraEav objectify(DataQuery dq, Map<String, String> options) throws SQLException, Exception {
 
 		return new ExtraEav(
 				dq.getLong("EntityAttributeValueID"),

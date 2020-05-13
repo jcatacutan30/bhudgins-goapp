@@ -2,13 +2,16 @@ package GoApp.ListingCore.Entities.Collection;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.Device;
 
 public class DeviceCollection extends AbstractEntityCollection<Device> {
 
 	@Override
-	public synchronized Device getById(Long id) throws Exception {
+	public synchronized Device getById(Long id, Map<String, String> options) throws Exception {
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
@@ -16,7 +19,7 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("UnitID = " + id);
 		
-		Collection<Device> items = get(wheres);
+		Collection<Device> items = get(wheres, options);
 		
 		if (items.size() == 0)
 			throw new Exception("Device with id - " + id + " - was not found");
@@ -43,7 +46,7 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("`UnitID` IN (" + String.join(",", idsStr) + ")");
 		
-		items.addAll(get(wheres));
+		items.addAll(get(wheres, new HashMap<>()));
 		if (items.size() < ids.size()) {
 			throw new Exception("Devices found "+ items.size()
 				+ " is less than required " + ids.size());
@@ -54,16 +57,16 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 	
 
 	@Override
-	public Collection<Device> getAll() throws Exception {
-		return get(null);
+	public Collection<Device> getAll(Map<String, String> options) throws Exception {
+		return get(null, options);
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception {
 	}
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 		
 		String query = "SELECT *"
 			+ " FROM `cfxb2b_db`.`units` AS `unt`"
@@ -80,7 +83,7 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 	}
 
 	@Override
-	protected Device objectify(DataQuery dq) throws Exception {
+	protected Device objectify(DataQuery dq, Map<String, String> options) throws Exception {
 		
 		String name = dq.getString("unt.Description");
 		if (dq.wasNull()) {
@@ -110,7 +113,7 @@ public class DeviceCollection extends AbstractEntityCollection<Device> {
 	public Device getByCode(String code) throws Exception {
 		
 		if (cache.size() == 0)
-			getAll();
+			getAll(new HashMap<>());
 		
 		if (cache.values().stream().filter(d ->
 				d.getCode().equalsIgnoreCase(code))

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.DeviceCaseGroup;
@@ -23,10 +24,10 @@ public class DeviceCaseGroupCollection extends AbstractEntityCollection<DeviceCa
 	}
 	
 	@Override
-	public synchronized DeviceCaseGroup getById(Long id) throws Exception {
+	public synchronized DeviceCaseGroup getById(Long id, Map<String, String> options) throws Exception {
 		
 		if (!cache.containsKey(id))
-			getAll();
+			getAll(options);
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
@@ -34,7 +35,7 @@ public class DeviceCaseGroupCollection extends AbstractEntityCollection<DeviceCa
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("GroupingID = " + id);
 		
-		Collection<DeviceCaseGroup> items = get(wheres);
+		Collection<DeviceCaseGroup> items = get(wheres, options);
 		
 		if (items.size() == 0)
 			throw new Exception("Device with id - " + id + " - was not found");
@@ -43,21 +44,21 @@ public class DeviceCaseGroupCollection extends AbstractEntityCollection<DeviceCa
 	}
 	
 	@Override
-	public Collection<DeviceCaseGroup> getAll() throws Exception {
+	public Collection<DeviceCaseGroup> getAll(Map<String, String> options) throws Exception {
 		
 		Collection<String> wheres = new ArrayList<>();
-		return get(wheres);
+		return get(wheres, options);
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception {
 		
 		if (dq.getLong("LanguageID") == 0)
 			return;
 		
 		addTitle(dq.getLong("GroupID"),
 				dq.getLong("LanguageID"),
-				dq.getString("Title"));
+				dq.getString("Title"), options);
 	}
 
 	public Collection<DeviceCaseGroup> search(String qry) throws Exception {
@@ -73,7 +74,7 @@ public class DeviceCaseGroupCollection extends AbstractEntityCollection<DeviceCa
 			queries.addAll(Arrays.asList(tmp));
 		}
 		
-		for (DeviceCaseGroup dc : getAll()) {
+		for (DeviceCaseGroup dc : getAll(new HashMap<>())) {
 			
 			boolean add = false;
 			for (String query : queries) {
@@ -88,7 +89,7 @@ public class DeviceCaseGroupCollection extends AbstractEntityCollection<DeviceCa
 	}
 	
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 		
 		String query = "SELECT" 
 						+ " `GroupID`, `GroupingCode`, `GroupingDescription`,"
@@ -114,7 +115,7 @@ public class DeviceCaseGroupCollection extends AbstractEntityCollection<DeviceCa
 	}
 
 	@Override
-	protected DeviceCaseGroup objectify(DataQuery dq) throws SQLException, Exception {
+	protected DeviceCaseGroup objectify(DataQuery dq, Map<String, String> options) throws SQLException, Exception {
 		
 		return new DeviceCaseGroup(
 			dq.getLong("GroupID"),

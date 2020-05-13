@@ -4,6 +4,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.Brand;
@@ -14,12 +15,12 @@ public class DesignCollection extends AbstractEntityCollection<Design> {
 	private HashMap<Long, Design> designTemp = new HashMap<>();
 	
 	@Override
-	public Design getById(Long id) throws Exception {
+	public Design getById(Long id, Map<String, String> options) throws Exception {
 
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("DesignID = " + id);
 		
-		Collection<Design> items = get(wheres);
+		Collection<Design> items = get(wheres, options);
 		
 		if (items.size() == 0)
 			throw new Exception("Design - " + id + " - not found");
@@ -46,7 +47,7 @@ public class DesignCollection extends AbstractEntityCollection<Design> {
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("`DesignID` IN (" + String.join(",", idsStr) + ")");
 		
-		items.addAll(get(wheres));
+		items.addAll(get(wheres, new HashMap<>()));
 		if (items.size() < ids.size()) {
 			throw new Exception("Designs found "+ items.size()
 				+ " is less than required " + ids.size());
@@ -60,7 +61,7 @@ public class DesignCollection extends AbstractEntityCollection<Design> {
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("LineupID = " + lId);
 		
-		Collection<Design> items = get(wheres);
+		Collection<Design> items = get(wheres, new HashMap<>());
 		
 		if (items.size() == 0)
 			throw new Exception("No designs found under lineup - " + lId);
@@ -69,12 +70,12 @@ public class DesignCollection extends AbstractEntityCollection<Design> {
 	}
 
 	@Override
-	public Collection<Design> getAll() throws Exception {
+	public Collection<Design> getAll(Map<String, String> options) throws Exception {
 		throw new UnsupportedOperationException();
 	}
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 		
 		String sql = "SELECT *"
 				+ " FROM headcase.tblDesignProductAvailability AS dpa"
@@ -93,7 +94,7 @@ public class DesignCollection extends AbstractEntityCollection<Design> {
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception {
 		
 		Long designId = dq.getLong("DesignID");
 		
@@ -115,7 +116,7 @@ public class DesignCollection extends AbstractEntityCollection<Design> {
 	}
 
 	@Override
-	protected Design objectify(DataQuery dq) throws SQLException {
+	protected Design objectify(DataQuery dq, Map<String, String> options) throws SQLException {
 		return designTemp.get(dq.getLong("DesignID"));
 	}
 }

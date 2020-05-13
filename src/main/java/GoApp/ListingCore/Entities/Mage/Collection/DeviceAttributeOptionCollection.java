@@ -15,7 +15,8 @@ import GoApp.ListingCore.Model.Store;
 public class DeviceAttributeOptionCollection extends AbstractEntityCollection<DeviceAttributeOption> {
 	
 	@Override
-	public DeviceAttributeOption getById(Long id) throws Exception {
+	public DeviceAttributeOption getById(Long id,
+			Map<String, String> options) throws Exception {
 		
 		for (DeviceAttributeOption dao : getAll()) {
 			if (dao.getOptionId() == id)
@@ -37,7 +38,8 @@ public class DeviceAttributeOptionCollection extends AbstractEntityCollection<De
 	}
 
 	@Override
-	public Collection<DeviceAttributeOption> getAll() throws Exception {
+	public Collection<DeviceAttributeOption> getAll(
+			Map<String, String> options) throws Exception {
 
 		String sql = "SELECT * FROM " + MageDb.table("eav_attribute_option")
 				+ " LEFT JOIN " + MageDb.table("eav_attribute_option_value") + " USING (`option_id`)"
@@ -67,19 +69,22 @@ public class DeviceAttributeOptionCollection extends AbstractEntityCollection<De
 	
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres,
+			Map<String, String> options) {
 		// TODO Auto-generated method stub
 		return null;
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq,
+			Map<String, String> options) throws Exception {
 		// TODO Auto-generated method stub
 		
 	}
 
 	@Override
-	protected DeviceAttributeOption objectify(DataQuery dq) throws SQLException, Exception {
+	protected DeviceAttributeOption objectify(DataQuery dq,
+			Map<String, String> options) throws SQLException, Exception {
 
 		Long optionId = dq.getLong("option_id");
 		Long storeId = dq.getLong("store_id");

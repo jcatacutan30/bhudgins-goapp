@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.DeviceCase;
-import JLog2.JLog;
 
 public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 
@@ -20,7 +19,7 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 		if (cache.containsKey(id))
 			return cache.get(id);
 		
-		getAll();
+		getAll(options);
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
@@ -53,7 +52,7 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 	}
 	
 	@Override
-	public Collection<DeviceCase> getAll() throws Exception {
+	public Collection<DeviceCase> getAll(Map<String, String> options) throws Exception {
 		
 		Collection<String> wheres = new ArrayList<>();
 		wheres.add("ProductCode NOT IN ('FD', '34', '37', '52', '53', '55', '69', '70', '71', '72', '76', '77', '86', '88')");
@@ -77,7 +76,7 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 			queries.addAll(Arrays.asList(tmp));
 		}
 		
-		for (DeviceCase dc : getAll()) {
+		for (DeviceCase dc : getAll(new HashMap<>())) {
 			
 			boolean add = false;
 			for (String query : queries) {

@@ -4,6 +4,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.Lineup;
@@ -12,7 +14,7 @@ import JLog2.JLog;
 public class LineupCollection extends AbstractEntityCollection<Lineup> {
 
 	@Override
-	public Lineup getById(Long id) throws Exception {
+	public Lineup getById(Long id, Map<String, String> options) throws Exception {
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
@@ -20,7 +22,7 @@ public class LineupCollection extends AbstractEntityCollection<Lineup> {
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("`LineupID` = " + id);
 		
-		Collection<Lineup> items = get(wheres);
+		Collection<Lineup> items = get(wheres, options);
 		
 		if (items.size() == 0)
 			throw new Exception("Lineup with id - " + id + " - was not found");
@@ -47,7 +49,7 @@ public class LineupCollection extends AbstractEntityCollection<Lineup> {
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add("`LineupID` IN (" + String.join(",", idsStr) + ")");
 		
-		items.addAll(get(wheres));
+		items.addAll(get(wheres, new HashMap<>()));
 		if (items.size() < ids.size()) {
 			JLog.error("Found: " + String.join(",", idsStr));
 			for (Lineup l : items) {
@@ -61,14 +63,14 @@ public class LineupCollection extends AbstractEntityCollection<Lineup> {
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception {
 		
 	}
 
 
 	@Override
-	public Collection<Lineup> getAll() throws Exception {
-		return get(null);
+	public Collection<Lineup> getAll(Map<String, String> options) throws Exception {
+		return get(null, options);
 	}
 
 
@@ -90,11 +92,11 @@ public class LineupCollection extends AbstractEntityCollection<Lineup> {
 		
 		ArrayList<String> wheres = new ArrayList<>();
 		wheres.add(query.substring(0, query.length() - 4) + ")");
-		return get(wheres);
+		return get(wheres, new HashMap<>());
 	}
 	
 	@Override
-	public String getSql(Collection<String> wheres) {
+	public String getSql(Collection<String> wheres, Map<String, String> options) {
 		
 		String sql = "SELECT * FROM `headcase`.`tblLineups`"
 				+ " LEFT JOIN `cfxb2b_db`.`lineups_brand` USING (`LineupID`)"
@@ -109,7 +111,7 @@ public class LineupCollection extends AbstractEntityCollection<Lineup> {
 	}
 
 	@Override
-	protected Lineup objectify(DataQuery dq) throws SQLException {
+	protected Lineup objectify(DataQuery dq, Map<String, String> options) throws SQLException {
 		
 		Long brandId = dq.getLong("BrandID");
 		if (dq.wasNull()) brandId = 2L;

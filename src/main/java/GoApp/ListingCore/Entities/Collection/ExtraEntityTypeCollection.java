@@ -2,6 +2,7 @@ package GoApp.ListingCore.Entities.Collection;
 
 import java.sql.SQLException;
 import java.util.Collection;
+import java.util.Map;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.ExtraEntityType;
@@ -9,12 +10,12 @@ import GoApp.ListingCore.Entities.ExtraEntityType;
 public class ExtraEntityTypeCollection extends AbstractEntityCollection<ExtraEntityType> {
 
 	@Override
-	public ExtraEntityType getById(Long id) throws Exception {
+	public ExtraEntityType getById(Long id, Map<String, String> options) throws Exception {
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
 		
-		get(null);
+		get(null, options);
 
 		if (cache.containsKey(id))
 			return cache.get(id);
@@ -23,12 +24,12 @@ public class ExtraEntityTypeCollection extends AbstractEntityCollection<ExtraEnt
 	}
 
 	@Override
-	public Collection<ExtraEntityType> getAll() throws Exception {
-		return get(null);
+	public Collection<ExtraEntityType> getAll(Map<String, String> options) throws Exception {
+		return get(null, options);
 	}
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 		
 		String sql = "SELECT * FROM `cfxb2b_db`.`magento_entity_type` WHERE `EntityTypeID` > 0";
 	
@@ -41,12 +42,13 @@ public class ExtraEntityTypeCollection extends AbstractEntityCollection<ExtraEnt
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception {
 		/* Nothing */
 	}
 
 	@Override
-	protected ExtraEntityType objectify(DataQuery dq) throws SQLException, Exception {
+	protected ExtraEntityType objectify(DataQuery dq,
+			Map<String, String> options) throws SQLException, Exception {
 		return new ExtraEntityType(dq.getLong("EntityTypeID"), dq.getString("Code"));
 	}
 

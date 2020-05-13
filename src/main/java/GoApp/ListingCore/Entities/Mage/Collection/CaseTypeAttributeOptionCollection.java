@@ -21,7 +21,7 @@ public class CaseTypeAttributeOptionCollection extends AbstractEntityCollection<
 			+ CatalogProductAttribute.PRODUCT_KIND_CODE + "')";
 	
 	@Override
-	public CaseTypeAttributeOption getById(Long id) throws Exception {
+	public CaseTypeAttributeOption getById(Long id, Map<String, String> options) throws Exception {
 		
 		for (CaseTypeAttributeOption ctao : getAll()) {
 			if (ctao.getOptionId() == id)
@@ -43,7 +43,7 @@ public class CaseTypeAttributeOptionCollection extends AbstractEntityCollection<
 	}
 
 	@Override
-	public Collection<CaseTypeAttributeOption> getAll() throws Exception {
+	public Collection<CaseTypeAttributeOption> getAll(Map<String, String> options) throws Exception {
 
 		String sql = "SELECT * FROM " + MageDb.table("eav_attribute_option")
 				+ " LEFT JOIN " + MageDb.table("eav_attribute_option_value") + " USING (`option_id`)"
@@ -73,19 +73,22 @@ public class CaseTypeAttributeOptionCollection extends AbstractEntityCollection<
 	
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres,
+			Map<String, String> options) {
 		// TODO Auto-generated method stub
 		return null;
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq,
+			Map<String, String> options) throws Exception {
 		// TODO Auto-generated method stub
 		
 	}
 
 	@Override
-	protected CaseTypeAttributeOption objectify(DataQuery dq) throws SQLException, Exception {
+	protected CaseTypeAttributeOption objectify(DataQuery dq,
+			Map<String, String> options) throws SQLException, Exception {
 
 		Long optionId = dq.getLong("option_id");
 		Long storeId = dq.getLong("store_id");

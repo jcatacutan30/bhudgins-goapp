@@ -2,6 +2,7 @@ package GoApp.ListingCore.Entities.Collection;
 
 import java.sql.SQLException;
 import java.util.Collection;
+import java.util.Map;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.UnitType;
@@ -9,10 +10,10 @@ import GoApp.ListingCore.Entities.UnitType;
 public class UnitTypeCollection extends AbstractEntityCollection<UnitType> {
 
 	@Override
-	public UnitType getById(Long id) throws Exception {
+	public UnitType getById(Long id, Map<String, String> options) throws Exception {
 		
 		if (!cache.containsKey(id))
-			getAll();
+			getAll(options);
 		
 		if (!cache.containsKey(id))
 			throw new Exception("Unit Type - " + id + " - was not found");
@@ -21,22 +22,25 @@ public class UnitTypeCollection extends AbstractEntityCollection<UnitType> {
 	}
 
 	@Override
-	public Collection<UnitType> getAll() throws Exception {
-		return get(null);
+	public Collection<UnitType> getAll(
+			Map<String, String> options) throws Exception {
+		return get(null, options);
 	}
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 		return "SELECT *  FROM `cfxb2b_db`.`unit_type`";
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq,
+			Map<String, String> options) throws Exception {
 		
 	}
 
 	@Override
-	protected UnitType objectify(DataQuery dq) throws SQLException, Exception {
+	protected UnitType objectify(DataQuery dq,
+			Map<String, String> options) throws SQLException, Exception {
 		return new UnitType(dq.getLong("UnitTypeID"), dq.getString("Description"));
 	}
 

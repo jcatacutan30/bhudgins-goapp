@@ -3,6 +3,8 @@ package GoApp.ListingCore.Entities.Collection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 import DataQuery.DataQuery;
 import GoApp.ListingCore.Entities.ExtraAttribute;
@@ -10,12 +12,12 @@ import GoApp.ListingCore.Entities.ExtraAttribute;
 public class ExtraAttributeCollection extends AbstractEntityCollection<ExtraAttribute> {
 
 	@Override
-	public ExtraAttribute getById(Long id) throws Exception {
+	public ExtraAttribute getById(Long id, Map<String, String> options) throws Exception {
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
 		
-		get(null);
+		get(null, options);
 		
 		if (cache.containsKey(id))
 			return cache.get(id);
@@ -36,16 +38,16 @@ public class ExtraAttributeCollection extends AbstractEntityCollection<ExtraAttr
 		wheres.add("`EntityTypeID` = " + entityTypeID);
 		wheres.add("`EntityID` = " + entityID);
 		
-		return get(wheres);
+		return get(wheres, new HashMap<>());
 	}
 	
 	@Override
-	public Collection<ExtraAttribute> getAll() throws Exception {
-		return get(null);
+	public Collection<ExtraAttribute> getAll(Map<String, String> options) throws Exception {
+		return get(null, options);
 	}
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres, Map<String, String> options) {
 
 		StringBuilder sql = new StringBuilder("SELECT `a`.`AttributeID`,");
 
@@ -72,12 +74,12 @@ public class ExtraAttributeCollection extends AbstractEntityCollection<ExtraAttr
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq, Map<String, String> options) throws Exception {
 		/* Nothing */
 	}
 
 	@Override
-	protected ExtraAttribute objectify(DataQuery dq) throws SQLException, Exception {
+	protected ExtraAttribute objectify(DataQuery dq, Map<String, String> options) throws SQLException, Exception {
 		return new ExtraAttribute(dq.getLong("AttributeID"),
 				dq.getLong("AttributeValueID"),
 				dq.getString("AttributeCode"),

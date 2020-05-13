@@ -74,7 +74,8 @@ public class DeviceAttributeTableItemCollection
 	}
 	
 	@Override
-	public DeviceAttributeTableItem getById(Long id) throws Exception {
+	public DeviceAttributeTableItem getById(Long id,
+			Map<String, String> options) throws Exception {
 
 		__preload();
 		
@@ -120,13 +121,15 @@ public class DeviceAttributeTableItemCollection
 	}
 
 	@Override
-	public Collection<DeviceAttributeTableItem> getAll() throws Exception {
+	public Collection<DeviceAttributeTableItem> getAll(
+			Map<String, String> options) throws Exception {
 		super.get(null);
 		return cache.values();
 	}
 
 	@Override
-	protected String getSql(Collection<String> wheres) {
+	protected String getSql(Collection<String> wheres,
+			Map<String, String> options) {
 		
 		Long deviceAttributeId = null;
 		
@@ -144,12 +147,14 @@ public class DeviceAttributeTableItemCollection
 	}
 
 	@Override
-	protected void processData(DataQuery dq) throws Exception {
+	protected void processData(DataQuery dq,
+			Map<String, String> options) throws Exception {
 
 	}
 
 	@Override
-	protected DeviceAttributeTableItem objectify(DataQuery dq) throws SQLException, Exception {
+	protected DeviceAttributeTableItem objectify(DataQuery dq,
+			Map<String, String> options) throws SQLException, Exception {
 		
 		Long optionId = dq.getLong("option_id");
 		Long valueId = dq.getLong("value_id");
