@@ -55,7 +55,7 @@ public class DeviceCaseCollection extends AbstractEntityCollection<DeviceCase> {
 	public Collection<DeviceCase> getAll(Map<String, String> options) throws Exception {
 		
 		Collection<String> wheres = new ArrayList<>();
-		wheres.add("ProductCode NOT IN ('FD', '34', '37', '52', '53', '55', '69', '70', '71', '72', '76', '77', '86', '88')");
+		wheres.add("ProductCode NOT IN ('FD', '34', '37', '52', '53', '55', '69', '70', '71', '72', '76', '77', '86', '88', '89', '90')");
 		
 		return get(wheres, new HashMap<>());
 	}
