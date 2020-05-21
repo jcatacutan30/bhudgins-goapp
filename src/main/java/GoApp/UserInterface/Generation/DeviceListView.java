@@ -96,28 +96,36 @@ public class DeviceListView extends ListView<DeviceCase> {
 		Collection<String> mageDeviceCodes = new ArrayList<>(); 
 		DeviceAttributeOption.collection.getAll().stream()
 			.forEach(dao -> {
-				if (dao.getId() > 0L)
+				if (dao.getId() > 0L) {
 					mageDeviceCodes.add(dao.getValue().toUpperCase());
+//					JLog.debug("MageDeviceCode: " + dao.getValue().toUpperCase());
+				}
 			});
 		
 		Collection<String> mageCaseTypeCodes = new ArrayList<>();
 		CaseTypeAttributeOption.collection.getAll().stream()
 			.forEach(ctao -> {
-				if (ctao.getId() > 0L)
+				if (ctao.getId() > 0L) {
 					mageCaseTypeCodes.add(ctao.getValue().toUpperCase());
+//					JLog.debug("MageCaseTypeCode: " + ctao.getValue().toUpperCase());
+				}
 			});
 		
 		Collection<DeviceCase> remove = new ArrayList<>();
 		for (DeviceCase dc : devices) {
 			
+//			JLog.debug("Checking: " + dc.getCase().getPhoneProductKind().toUpperCase()
+//					+ ", " + dc.getCase().getTabletProductKind().toUpperCase()
+//					+ ", " + dc.getDevice().getCode().toUpperCase());
+			
 			if (!mageDeviceCodes.contains(dc.getDevice().getCode().toUpperCase())
-					|| !mageCaseTypeCodes.contains(dc.getCase().getPhoneProductKind().toUpperCase())
-					|| !mageCaseTypeCodes.contains(dc.getCase().getTabletProductKind().toUpperCase()))
+					|| (!mageCaseTypeCodes.contains(dc.getCase().getPhoneProductKind().toUpperCase())
+					&& !mageCaseTypeCodes.contains(dc.getCase().getTabletProductKind().toUpperCase())))
 				remove.add(dc);
 		}
 		
 		for (DeviceCase dc : remove) {
-			// JLog.debug("Removed " + dc.toString());
+//			 JLog.debug("Removed " + dc.toString());
 			devices.remove(dc);
 		}
 	}

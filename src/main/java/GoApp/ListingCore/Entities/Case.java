@@ -30,15 +30,11 @@ public class Case extends AbstractEntity {
 	}
 	
 	public String getPhoneProductKind() {
-		if (getCode().length() == 5)
-			return "phone_" + getCode();
 		return "phone_" + getCode();
 	}
 	
 	public String getTabletProductKind() {
-		if (getCode().length() == 5)
-			return "tablet_" + getCode();
-		return "tablet" + getCode();
+		return "tablet_" + getCode();
 	}
 	
 	public int getfeatureImageCount() {
