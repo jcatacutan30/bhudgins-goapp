@@ -162,7 +162,8 @@ public class Listing {
 		else if (deviceCase.getDevice().getDeviceTypeId() == 17)
 			code = "macbook";
 		
-		return code + "_" + deviceCase.getCase().getCode();
+		String caseCode = deviceCase.getCase().getCode().toLowerCase();
+		return code + "_" + caseCode;
 	}
 	
 	public Lineup getLineup() {
