@@ -55,4 +55,26 @@ public class Device extends ExtraEntity {
 	public Long getEntityTypeId() {
 		return 6L;
 	}
+	
+	public String getTypeCode() {
+
+		String code = "";
+				
+		if (getDeviceTypeId() == 2
+				|| getDeviceTypeId() == 4)
+			code = "Tablet";
+		
+		else if (getDeviceTypeId() == 1
+				|| getDeviceTypeId() == 3
+				|| getDeviceTypeId() == 9)
+			code = "Phone";
+		
+		else if (getDeviceTypeId() == 16)
+			code = "AirPods";
+		
+		else if (getDeviceTypeId() == 17)
+			code = "MacBook";
+		
+		return code;
+	}
 }

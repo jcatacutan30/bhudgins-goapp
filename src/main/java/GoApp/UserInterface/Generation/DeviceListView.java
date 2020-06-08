@@ -111,13 +111,12 @@ public class DeviceListView extends ListView<DeviceCase> {
 		for (DeviceCase dc : devices) {
 			
 			if (!mageDeviceCodes.contains(dc.getDevice().getCode().toUpperCase())
-					|| !mageCaseTypeCodes.contains(dc.getCase().getPhoneProductKind().toUpperCase())
-					|| !mageCaseTypeCodes.contains(dc.getCase().getTabletProductKind().toUpperCase()))
+					|| !mageCaseTypeCodes.contains(dc.getProductKindCode().toUpperCase()))
 				remove.add(dc);
 		}
 		
 		for (DeviceCase dc : remove) {
-			// JLog.debug("Removed " + dc.toString());
+			 JLog.debug("Removed " + dc.toString());
 			devices.remove(dc);
 		}
 	}

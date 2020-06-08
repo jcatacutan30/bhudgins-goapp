@@ -285,16 +285,26 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 
 		for (Listing item : items) {
 			
-			Brand brand = Brand.collection.getById(item.getLineup().getBrandId());
-			Long categoryId = Category.getId(brand);
-			
-//			for (Listing child : item.getChildren()) {
-//				
-//				builder.add(categoryId,
-//						child.getProductId());
-//			}
+//			Brand brand = Brand.collection.getById(item.getLineup().getBrandId());
+//			Long brandCategoryId = Category.getBrand(brand);
+			Collection<Long> categories = Category.getByParent(item);
 
-			builder.add(categoryId, item.getProductId());
+			for (Long catId : categories)
+				builder.add(catId, item.getProductId());
+			
+			for (Listing child : item.getChildren()) {
+				
+//				Long productTypeCategoryId = Category.getByCode(child.getProductKindCode());
+				categories.addAll(Category.getByChild(child));
+				
+				for (Long catId : categories)
+					builder.add(catId, child.getProductId());
+				
+//				builder.add(productTypeCategoryId, child.getProductId());
+//				builder.add(brandCategoryId, child.getProductId());
+			}
+
+//			builder.add(brandCategoryId, item.getProductId());
 		}
 		
 		builder.done();

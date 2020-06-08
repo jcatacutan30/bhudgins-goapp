@@ -29,13 +29,13 @@ public class Case extends AbstractEntity {
 		return colorCode;
 	}
 	
-	public String getPhoneProductKind() {
+	public String _getPhoneProductKind() {
 		if (getCode().length() == 5)
 			return "phone_" + getCode();
 		return "phone_" + getCode();
 	}
 	
-	public String getTabletProductKind() {
+	public String _getTabletProductKind() {
 		if (getCode().length() == 5)
 			return "tablet_" + getCode();
 		return "tablet" + getCode();

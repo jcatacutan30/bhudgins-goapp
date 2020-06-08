@@ -1,39 +1,97 @@
 package GoApp.ListingCore.Generation;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+
+import javax.naming.OperationNotSupportedException;
 
 import com.jcraft.jsch.JSchException;
 
 import DataQuery.DataQuery;
+import GoApp.Configuration;
 import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Brand;
+import GoApp.ListingCore.Entities.Lineup;
+import GoApp.ListingCore.Model.Listing;
 
 public class Category {
 	
-	/**
-	 * Map <BrandID, CategoryEntityID>
-	 */
-	private static Map<Long, Long> brandsCache = new HashMap<>();
+	private static Map<String, Long> cache = new HashMap<>();
 	
-	public static Long getId(Brand brand) throws Exception {
+	public static Collection<Long> getByParent(Listing parent)
+			throws Exception {
 		
-		if (!brandsCache.containsKey(brand.getId()))
-			load(brand);
+		Collection<Long> cats = new ArrayList<>();
 		
-		if (!brandsCache.containsKey(brand.getId()))
-			create(brand);
+		Lineup lnp = parent.getLineup();
+		Collection<String> codes = getLineupCategoryCodes(lnp.getId());
+		for (String code : codes)
+			cats.add(getByCode(code));
 		
-		return brandsCache.get(brand.getId());
+		Brand brn = Brand.collection.getById(lnp.getBrandId());
+		cats.add(getByCode(brn.getCode()));
+		
+		if (brn.isCustom())
+			cats.add(getByCode("Create Your Own"));
+		
+		return cats;
 	}
 	
-	private static void create(Brand brand) throws Exception {
+	private static Collection<String> getLineupCategoryCodes(Long lineupId) throws SQLException {
 		
-		throw new Exception("Brand Category Creation Unimplemented. Cannot create category for " + brand);
+		Collection<String> codes = new ArrayList<>();
+		
+		StringBuilder sql = new StringBuilder("SELECT `Code` FROM cfxb2b_db.magento_entity_category")
+				.append(" LEFT JOIN cfxb2b_db.magento_category USING (CategoryID)")
+				.append("WHERE EntityTypeID = 4 and EntityID = ").append(lineupId);
+		
+
+		DataQuery dq = new DataQuery(Configuration.getString("database.local.host"),
+				Configuration.getString("database.local.user"),
+				Configuration.getString("database.local.password"));
+		
+		dq.query(sql.toString());
+		
+		while (dq.next())
+			codes.add(dq.getString("Code"));
+		
+		dq.close();
+		
+		return codes;
+	}
+	
+	public static Collection<Long> getByChild(Listing child)
+			throws OperationNotSupportedException, Exception {
+		
+		Collection<Long> cats = new ArrayList<>();
+			
+		cats.add(getByCode(child.getDevice().getCategoryProductCode()));
+		cats.add(getByCode(child.getDevice().getDevice().getBrand()));
+		cats.add(getByCode(child.getDevice().getDevice().getCode()));
+	
+		return cats;
+	}
+	
+	public static Long getByCode(String code) throws Exception {
+		
+		if (!cache.containsKey(code)) {
+			
+			load(code);
+			if (!cache.containsKey(code))
+				throw new Exception("Unable to find category: " + code);
+		}
+
+		return cache.get(code);
+	}
+	
+	public static Long _getBrand(Brand brand) throws Exception {
+		return getByCode(brand.getCode());
 	}
 
-	private static void load(Brand brand) throws JSchException, SQLException {
+	private static void load(String code) throws JSchException, SQLException {
 		
 		StringBuilder sql = new StringBuilder("SELECT * FROM")
 				.append(MageDb.table("catalog_category_entity_varchar"))
@@ -42,14 +100,13 @@ public class Category {
 						.append("SELECT `attribute_id` FROM ").append(MageDb.table("eav_attribute"))
 							.append(" WHERE `attribute_code` = 'name'")
 							.append(" AND `entity_type_id` = 3)")
-					.append(" AND `value` = '").append(brand.getCode()).append("'");
+					.append(" AND `value` = '").append(code).append("'");
 		
 		DataQuery dq = MageDb.getDQ();
 		dq.query(sql.toString());
 		
 		while (dq.next()) {
-			brandsCache.put(brand.getId(),
-					dq.getLong("entity_id"));
+			cache.put(code, dq.getLong("entity_id"));
 		}
 		
 		dq.close();

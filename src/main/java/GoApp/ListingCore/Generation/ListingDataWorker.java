@@ -635,7 +635,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId(
 						CatalogProductAttribute.DEVICE_CODE), child.getDevice().getDevice().getCode());
 				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId(
-						CatalogProductAttribute.PRODUCT_KIND_CODE), child.getProductKindCode().toLowerCase());
+						CatalogProductAttribute.PRODUCT_KIND_CODE), child.getDevice().getProductKindCode());
 				builderCustomInt.add(child.getProductId(), CatalogProductAttribute.getId(designsAttribCode), child.getDesign().getCode());
 				
 				for (ExtraAttribute ea : childEA) {
@@ -805,7 +805,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 							CatalogProductAttribute.DEVICE_CODE), devices.toString());
 					
 					builder.add(item.getProductId(), CatalogProductAttribute.getId(
-							CatalogProductAttribute.PRODUCT_KIND_CODE), item.getProductKindCode());
+							CatalogProductAttribute.PRODUCT_KIND_CODE), item.getDevice().getProductKindCode());
 				}
 			}
 

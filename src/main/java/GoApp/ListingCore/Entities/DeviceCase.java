@@ -37,4 +37,16 @@ public class DeviceCase extends AbstractEntity {
 		cse = null;
 		device = null;
 	}
+
+	public String getCategoryProductCode() {
+
+		return getDevice().getTypeCode() + "_"
+			+ getCase().getTypeCode();
+	}
+	
+	public String getProductKindCode() {
+		
+		return getDevice().getTypeCode().toLowerCase() + "_"
+				+ getCase().getCode().toLowerCase();
+	}
 }
