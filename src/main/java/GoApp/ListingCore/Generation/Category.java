@@ -63,14 +63,21 @@ public class Category {
 		return codes;
 	}
 	
-	public static Collection<Long> getByChild(Listing child)
+	/*
+	 * 
+	 */
+	public static Collection<Long> _getByChild(Listing child)
 			throws OperationNotSupportedException, Exception {
 		
 		Collection<Long> cats = new ArrayList<>();
 			
-		cats.add(getByCode(child.getDevice().getCategoryProductCode()));
-		cats.add(getByCode(child.getDevice().getDevice().getBrand()));
-		cats.add(getByCode(child.getDevice().getDevice().getCode()));
+//		cats.add(getByCode(child.getDevice().getCategoryProductCode()));
+//		cats.add(getByCode(child.getDevice().getDevice().getCode()));
+
+//		Brand brn = Brand.collection.getById(child.getLineup().getBrandId());
+		
+//		if (brn.isCustom())
+//			cats.add(getByCode("Create Your Own"));
 	
 		return cats;
 	}

@@ -284,22 +284,15 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 		builder.setSqlBytesLimit(100_000L);
 
 		for (Listing item : items) {
-			
-//			Brand brand = Brand.collection.getById(item.getLineup().getBrandId());
-//			Long brandCategoryId = Category.getBrand(brand);
-			Collection<Long> parentCategories = Category.getByParent(item);
 
-			for (Long catId : parentCategories)
+			for (Long catId : Category.getByParent(item))
 				builder.add(catId, item.getProductId());
 			
-			for (Listing child : item.getChildren()) {
-				
-				Collection<Long> childCategories = Category.getByChild(child);
-				childCategories.addAll(parentCategories);
-				
-				for (Long catId : childCategories)
-					builder.add(catId, child.getProductId());
-			}
+//			for (Listing child : item.getChildren()) {
+//				
+//				for (Long catId : Category.getByChild(child))
+//					builder.add(catId, child.getProductId());
+//			}
 		}
 		
 		builder.done();
