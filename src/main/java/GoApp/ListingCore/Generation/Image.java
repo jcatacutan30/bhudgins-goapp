@@ -24,7 +24,8 @@ public class Image {
 	private static final String imageBaseUrl = "/";
 	private static final String staticImageBaseUrl = "/staticimages/features/";
 	
-	private static DeviceCase getMainDeviceCase(Collection<DeviceCase> deviceCases,
+	@Deprecated
+	public static DeviceCase getMainDeviceCase(Collection<DeviceCase> deviceCases,
 			List<String> preferredCase, List<String> preferredDevice) throws Exception {
 		
 		for (String pci : preferredCase) {
@@ -132,10 +133,10 @@ public class Image {
 			Collection<Listing> children) throws Exception {
 		
 		List<String> preferredCaseImage = Arrays
-				.asList(new String[] { "HC", "HTPCR" });
+				.asList(new String[] { "HC", "HTPCR", "HLBWH", "HTPBK" });
 		
 		List<String> preferredDeviceImage = Arrays
-				.asList(new String[] { "IPH11", "IPHX", "IPH6" });
+				.asList(new String[] { "IPH11", "IPHX", "IPH6", "IPH7" });
 		
 		Map<String, Collection<DeviceCase>> asmdc = getASMDC(brand, lineup);
 		
@@ -193,7 +194,7 @@ public class Image {
 				.asList(new String[] { cse.getCode() });
 		
 		List<String> preferredDeviceImage = Arrays
-				.asList(new String[] { device.getCode(), "IPH11", "IPHX", "IPH6" });
+				.asList(new String[] { device.getCode(), "IPH11", "IPHX", "IPH6", "IPH7" });
 		
 		DeviceCase mainDeviceCase = getStaticDeviceCase(asmdc.get("main"),
 				preferredCaseImage, preferredDeviceImage);

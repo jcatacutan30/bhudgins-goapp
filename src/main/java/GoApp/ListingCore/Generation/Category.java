@@ -16,26 +16,28 @@ import GoApp.MageDb;
 import GoApp.ListingCore.Entities.Brand;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Model.Listing;
+import JLog2.JLog;
 
 public class Category {
 	
 	private static Map<String, Long> cache = new HashMap<>();
-	
-	public static Collection<Long> getByParent(Listing parent)
+
+	@Deprecated
+	public static Collection<Long> _getByParent(Listing parent)
 			throws Exception {
 		
 		Collection<Long> cats = new ArrayList<>();
 		
-		Lineup lnp = parent.getLineup();
-		Collection<String> codes = getLineupCategoryCodes(lnp.getId());
-		for (String code : codes)
-			cats.add(getByCode(code));
-		
-		Brand brn = Brand.collection.getById(lnp.getBrandId());
-		cats.add(getByCode(brn.getCode()));
-		
-		if (brn.isCustom())
-			cats.add(getByCode("Create Your Own"));
+//		Lineup lnp = parent.getLineup();
+//		Collection<String> codes = getLineupCategoryCodes(lnp.getId());
+//		for (String code : codes)
+//			cats.add(getByCode(code));
+//		
+//		Brand brn = Brand.collection.getById(lnp.getBrandId());
+//		cats.add(getByCode(brn.getCode()));
+//		
+//		if (brn.isCustom())
+//			cats.add(getByCode("Create Your Own"));
 		
 		return cats;
 	}
@@ -62,22 +64,24 @@ public class Category {
 		
 		return codes;
 	}
-	
-	/*
-	 * 
-	 */
-	public static Collection<Long> _getByChild(Listing child)
+
+	public static Collection<Long> getByChild(Listing child, Lineup lnp)
 			throws OperationNotSupportedException, Exception {
 		
 		Collection<Long> cats = new ArrayList<>();
-			
-//		cats.add(getByCode(child.getDevice().getCategoryProductCode()));
-//		cats.add(getByCode(child.getDevice().getDevice().getCode()));
 
-//		Brand brn = Brand.collection.getById(child.getLineup().getBrandId());
+		Collection<String> codes = getLineupCategoryCodes(lnp.getId());
+		for (String code : codes)
+			cats.add(getByCode(code));
 		
-//		if (brn.isCustom())
-//			cats.add(getByCode("Create Your Own"));
+		Brand brn = Brand.collection.getById(lnp.getBrandId());
+		
+		Long brandCatId = getByCode(brn.getCode());
+		if (brandCatId != null) cats.add(getByCode(brn.getCode()));
+		else JLog.error("No Brand Category found for " + lnp.getCode());
+		
+		if (brn.isCustom())
+			cats.add(getByCode("Create Your Own"));
 	
 		return cats;
 	}

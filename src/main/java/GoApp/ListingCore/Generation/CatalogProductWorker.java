@@ -285,14 +285,14 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 
 		for (Listing item : items) {
 
-			for (Long catId : Category.getByParent(item))
-				builder.add(catId, item.getProductId());
+//			for (Long catId : Category.getByParent(item))
+//				builder.add(catId, item.getProductId());
 			
-//			for (Listing child : item.getChildren()) {
-//				
-//				for (Long catId : Category.getByChild(child))
-//					builder.add(catId, child.getProductId());
-//			}
+			for (Listing child : item.getChildren()) {
+				
+				for (Long catId : Category.getByChild(child, item.getLineup()))
+					builder.add(catId, child.getProductId());
+			}
 		}
 		
 		builder.done();

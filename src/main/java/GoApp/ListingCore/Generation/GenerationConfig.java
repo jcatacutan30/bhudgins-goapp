@@ -61,6 +61,8 @@ public class GenerationConfig {
 		
 		Mode[] modes = new Mode[] { Mode.ALL };
 		setMode(modes);
+		
+//		include(DataType.CATALOG_CATEGORY_PRODUCT);
 	}
 	
 	public static void setAll() {
