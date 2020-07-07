@@ -33,6 +33,12 @@ public class Price {
 		
 		try {
 			
+			if (cache.get(currency)
+					.get(caseId)
+					.get(deviceDisplayId)
+					.get(priceCategoryId) == null)
+				throw new NullPointerException();
+			
 			return cache.get(currency)
 					.get(caseId)
 					.get(deviceDisplayId)
@@ -49,6 +55,7 @@ public class Price {
 	private static void cacheAll() throws SQLException, NotActiveException {
 		
 		JLog.debug("Loading prices");
+		JLog.debug("Using " + Configuration.getString("database.local.host"));
 		
 		DataQuery dq = new DataQuery(Configuration.getString("database.local.host"),
 				Configuration.getString("database.local.user"), Configuration.getString("database.local.password"));

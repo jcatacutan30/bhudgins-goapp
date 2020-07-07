@@ -95,16 +95,20 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 	@Override
 	protected Brand objectify(DataQuery dq, Map<String, String> options) throws SQLException {
 		
+		String code = dq.getString("Code");
+		if (code == null) code = dq.getString("Label");
+		
 		return new Brand(
-				dq.getLong("BrandID"),
-				dq.getString("Code"),
-				dq.getString("Name"),
-				dq.getBoolean("HasMaxSizePackaging"),
-				dq.getBoolean("IsCustom"),
-				dq.getLong("BrandFPID"),
-				dq.getBoolean("PhoneOnlyPackaging"),
-				dq.getLong("PriceCategoryID"),
-				dq.getBoolean("ENOnly"));
+			dq.getLong("BrandID"),
+			code,
+			dq.getString("Name"),
+			dq.getBoolean("HasMaxSizePackaging"),
+			dq.getBoolean("IsCustom"),
+			dq.getLong("BrandFPID"),
+			dq.getBoolean("PhoneOnlyPackaging"),
+			dq.getLong("PriceCategoryID"),
+			dq.getBoolean("ENOnly")
+		);
 	}
 
 

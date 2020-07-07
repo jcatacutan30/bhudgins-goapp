@@ -372,10 +372,14 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 	
 						Double price = null;
 						
-						try { price = Price.get(currency, child.getDevice().getCase().getId(),
-								child.getDevice().getDevice().getDisplayCategoryId(), brand.priceCategoryId()); }
+						try {
+							
+							price = Price.get(currency, child.getDevice().getCase().getId(),
+								child.getDevice().getDevice().getDisplayCategoryId(), brand.priceCategoryId());
+						}
 						catch (Exception exc) {
-							JLog.error("Cannot find price for " + childSku);
+							JLog.error("Cannot find price for " + childSku + " for " + currency.name()
+									+ " under price category " + brand.priceCategoryId());
 							throw exc;
 						}
 	
