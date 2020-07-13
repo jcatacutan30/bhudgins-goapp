@@ -110,7 +110,7 @@ public class Configuration {
 		directories.addProperty("exports", Paths.get(Setup.getPath().toString(), "exports").toString());
 		
 		JsonObject localDatabase = new JsonObject();
-		localDatabase.addProperty("host", "192.168.20.155");
+		localDatabase.addProperty("host", "192.168.20.61");
 		localDatabase.addProperty("user", "ecell");
 		localDatabase.addProperty("password", "ecell123$%^");
 		

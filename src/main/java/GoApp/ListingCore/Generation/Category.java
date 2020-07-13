@@ -22,19 +22,18 @@ public class Category {
 	
 	private static Map<String, Long> cache = new HashMap<>();
 
-	@Deprecated
-	public static Collection<Long> _getByParent(Listing parent)
+	public static Collection<Long> getByParent(Listing parent)
 			throws Exception {
 		
 		Collection<Long> cats = new ArrayList<>();
 		
-//		Lineup lnp = parent.getLineup();
+		Lineup lnp = parent.getLineup();
 //		Collection<String> codes = getLineupCategoryCodes(lnp.getId());
 //		for (String code : codes)
 //			cats.add(getByCode(code));
 //		
-//		Brand brn = Brand.collection.getById(lnp.getBrandId());
-//		cats.add(getByCode(brn.getCode()));
+		Brand brn = Brand.collection.getById(lnp.getBrandId());
+		cats.add(getByCode(brn.getCode()));
 //		
 //		if (brn.isCustom())
 //			cats.add(getByCode("Create Your Own"));
