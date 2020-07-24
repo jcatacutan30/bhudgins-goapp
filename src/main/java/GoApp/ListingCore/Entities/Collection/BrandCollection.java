@@ -111,6 +111,12 @@ public class BrandCollection extends AbstractEntityCollection<Brand> implements 
 		);
 	}
 
+	
+	@Override
+	public String getEntityName() {
+		return "brand";
+	}
+
 
 	@Override
 	public HashMap<Long, HashMap<Language, Collection<String>>> getTitleCache() {

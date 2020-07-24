@@ -3,14 +3,17 @@ package GoApp.ListingCore.Model;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import javax.naming.OperationNotSupportedException;
 
 import GoApp.ListingCore.Generation.Filtering;
 import JLog2.JLog;
 import GoApp.ListingCore.Progress;
+import GoApp.ListingCore.Entities.Brand;
 import GoApp.ListingCore.Entities.Design;
 import GoApp.ListingCore.Entities.DeviceCase;
+import GoApp.ListingCore.Entities.G3dCustom;
 import GoApp.ListingCore.Entities.Lineup;
 
 public class Listing {
@@ -18,6 +21,8 @@ public class Listing {
 	private Lineup lineup;
 	private boolean isParent = false;
 	private Long productId;
+	
+	private boolean isG3dCustom = false;
 
 	
 	/*
@@ -54,6 +59,7 @@ public class Listing {
 		design = dsn;
 		deviceCase = DeviceCase.collection.getById(deviceCaseId);
 		this.lineup = lineup;
+		setIsG3dCustom();
 	}
 	
 	
@@ -67,6 +73,7 @@ public class Listing {
 		listingProgress = new ListingProgress(progress);
 		lineup = Lineup.collection.getById(lineupId);
 		isParent = true;
+		setIsG3dCustom();
 
 
 		/**
@@ -80,8 +87,33 @@ public class Listing {
 		
 	}
 	
+	private void setIsG3dCustom() throws Exception {
+
+		isG3dCustom = false;
+		
+		Brand brn = Brand.collection.getById(lineup.getBrandId());
+		
+		if (!brn.isCustom())
+			return;
+		
+		try {
+			G3dCustom.collection.getBySku(getSku());
+			isG3dCustom = true;
+		} catch(NoSuchElementException exc) { }
+	}
+	
 	public void setProductId(Long id) {
 		productId = id;
+	}
+	
+	public String getSku() throws OperationNotSupportedException {
+		
+		if (this.isParent())
+			return lineup.getCode();
+		
+		return getDevice().getCode() + "-"
+				+ getLineup().getCode() + "-" 
+				+ getDesign().getCode();
 	}
 	
 	public Long getProductId() {
@@ -155,6 +187,10 @@ public class Listing {
 	
 	public boolean isParent() {
 		return isParent;
+	}
+	
+	public boolean isG3dCustom() {
+		return isG3dCustom;
 	}
 	
 	public void addChild(Listing listing) throws OperationNotSupportedException {

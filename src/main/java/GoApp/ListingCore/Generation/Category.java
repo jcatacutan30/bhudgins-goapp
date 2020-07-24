@@ -33,10 +33,9 @@ public class Category {
 //			cats.add(getByCode(code));
 //		
 		Brand brn = Brand.collection.getById(lnp.getBrandId());
-		cats.add(getByCode(brn.getCode()));
-//		
-//		if (brn.isCustom())
-//			cats.add(getByCode("Create Your Own"));
+
+		if (!brn.isCustom())
+			cats.add(getByCode(brn.getCode()));
 		
 		return cats;
 	}
@@ -75,12 +74,20 @@ public class Category {
 		
 		Brand brn = Brand.collection.getById(lnp.getBrandId());
 		
-		Long brandCatId = getByCode(brn.getCode());
-		if (brandCatId != null) cats.add(getByCode(brn.getCode()));
-		else JLog.error("No Brand Category found for " + lnp.getCode());
-		
-		if (brn.isCustom())
+		if (brn.isCustom()) {
+			
+			if (child.isG3dCustom())
+				cats.add(getByCode("CYO"));
+			
 			cats.add(getByCode("Create Your Own"));
+		}
+		else {
+			Long brandCatId = getByCode(brn.getCode());
+			
+			if (brandCatId != null)
+				cats.add(brandCatId);
+			else JLog.error("No Brand Category found for " + lnp.getCode());
+		}
 	
 		return cats;
 	}
@@ -103,7 +110,7 @@ public class Category {
 
 	private static void load(String code) throws JSchException, SQLException {
 		
-		StringBuilder sql = new StringBuilder("SELECT * FROM")
+		StringBuilder sql = new StringBuilder("SELECT * FROM ")
 				.append(MageDb.table("catalog_category_entity_varchar"))
 				.append("WHERE `store_id` = 0")
 					.append(" AND `attribute_id` = (")
@@ -111,6 +118,8 @@ public class Category {
 							.append(" WHERE `attribute_code` = 'name'")
 							.append(" AND `entity_type_id` = 3)")
 					.append(" AND `value` = '").append(code).append("'");
+		
+		JLog.debug(sql.toString());
 		
 		DataQuery dq = MageDb.getDQ();
 		dq.query(sql.toString());

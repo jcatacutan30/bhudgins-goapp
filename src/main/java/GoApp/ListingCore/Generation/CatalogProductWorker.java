@@ -461,9 +461,18 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 		};
 		
 		for (Listing item : items) {
+
 			
-			builder.add(item.getProductId(),
-					item.getLineup().getCode());
+			boolean isParentG3dCustom = false;
+			for (Listing child : item.getChildren()) {
+				if (child.isG3dCustom())
+					isParentG3dCustom = true;
+			}
+			
+			if (!isParentG3dCustom) {
+				builder.add(item.getProductId(),
+						item.getLineup().getCode());
+			}
 		}
 		
 		builder.done();
@@ -518,8 +527,16 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 
 		for (Listing item : items) {
 			
-			builder.add(item.getProductId(),
-					item.getLineup().getCode());
+			boolean isParentG3dCustom = false;
+			for (Listing child : item.getChildren()) {
+				if (child.isG3dCustom())
+					isParentG3dCustom = true;
+			}
+			
+			if (!isParentG3dCustom) {
+				builder.add(item.getProductId(),
+						item.getLineup().getCode());
+			}
 		}
 		
 		builder.done();
@@ -844,14 +861,12 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			
 			for (Listing child : item.getChildren()) {
 				
-				builder.add(child.getDevice().getCode() + "-"
-						+ child.getLineup().getCode() + "-" 
-						+ child.getDesign().getCode(),
+				builder.add(child.getSku(),
 					CatalogProductEntity.TYPE_SIMPLE,
 					lineupCode);
 			}
 			
-			builder.add(lineupCode,
+			builder.add(item.getSku(),
 				CatalogProductEntity.TYPE_CONFIGURABLE,
 				lineupCode);
 		}

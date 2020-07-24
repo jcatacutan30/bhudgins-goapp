@@ -18,6 +18,7 @@ import GoApp.ListingCore.Entities.Design;
 import GoApp.ListingCore.Entities.Device;
 import GoApp.ListingCore.Entities.DeviceCase;
 import GoApp.ListingCore.Entities.ExtraAttribute;
+import GoApp.ListingCore.Entities.G3dCustom;
 import GoApp.ListingCore.Entities.Lineup;
 import GoApp.ListingCore.Entities.Mage.CatalogProductAttribute;
 import GoApp.ListingCore.Entities.Mage.LineupAttribute;
@@ -219,6 +220,19 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					
 					CatalogProductEntityVarchar.add(child.getProductId(),
 							CatalogProductAttribute.getId("gift_message_available"), Store.ALL.getId(), "2");
+					
+					if (child.isG3dCustom()) {
+						
+						CatalogProductEntityVarchar.add(child.getProductId(),
+								CatalogProductAttribute.getId("g3d_create_new_cart_item"), Store.ALL.getId(), "1");
+						
+						CatalogProductEntityVarchar.add(child.getProductId(),
+								CatalogProductAttribute.getId("g3d_is_stock"), Store.ALL.getId(), "0");
+						
+						CatalogProductEntityVarchar.add(child.getProductId(),
+								CatalogProductAttribute.getId("page_layout"), Store.ALL.getId(), "product-custom-3d-layout");
+					}
+					
 				}
 
 				
@@ -474,6 +488,19 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			
 				builder.add(item.getProductId(), CatalogProductAttribute.getId("description"),
 						store.getId(), desc.getDescription());
+				
+				for (Listing child : item.getChildren()) {
+					
+					if (child.isG3dCustom()) {
+						
+						String g3Id = G3dCustom.collection.getBySku(child.getSku()).getCode();
+						
+						builder.add(child.getProductId(), CatalogProductAttribute.getId("g3d_app_url_default"),
+								store.getId(), "https://g3d-app.com/s/app/flow/en_ECELL/d1pqcvwcv80d1tz.html#p="
+										+ g3Id + "&r=2d-canvas&_usePs=1&_pav=3&guid=172647");
+					}
+					
+				}
 			}
 		}
 
@@ -611,7 +638,15 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			
 			String designsAttribCode = LineupAttribute.getLineupAttributeCode(item.getLineup().getCode());
 			
-			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("status"), 0, 1);
+			int status = 1;
+			if (brand.isCustom()) {
+				for (Listing child : item.getChildren()) {
+					if (child.isG3dCustom())
+						status = 2;
+				}
+			}
+			
+			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("status"), 0, status);
 			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("visibility"), 0, 2);
 			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("quantity_and_stock_status"), 0, 1);
 			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("tax_class_id"), 0, 2);

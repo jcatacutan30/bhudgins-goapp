@@ -148,37 +148,49 @@ public class Image {
 
 		HashMap<Integer, String> imageUrls = new HashMap<>();
 		
-		imageUrls.put(1, imageBaseUrl + Paths.get(lineup.getCode(),
-				Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(),
-				staticDevice.getCode(), "2.jpg").toString().replace(File.separator, "-"))
-				.toString().replace(File.separator, "/"));
-		
-		imageUrls.put(2, imageBaseUrl + Paths.get(lineup.getCode(),
-				Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(), 
-				staticDevice.getCode(), "2A.jpg").toString().replace(File.separator, "-"))
-				.toString().replace(File.separator, "/"));
-		
-
-		
-		Brand fpBrand = brand;
-		if (brand.getId() != brand.getFeaturePhotoBrandId()) {
-			Map<String, String> options = new HashMap<>();
-			options.put("requireTitle", "false");
-			Brand.collection.getById(brand.getFeaturePhotoBrandId(), options);
+		boolean isParentG3dCustom = false;
+		for (Listing child : children) {
+			if (child.isG3dCustom())
+				isParentG3dCustom = true;
 		}
 		
-		int ctr = 1;
-		for (; ctr <= staticCase.getfeatureImageCount(); ctr++) {
+		if (!isParentG3dCustom) {
 			
-			imageUrls.put((2+ctr), staticImageBaseUrl + Paths.get(fpBrand.getCode().toLowerCase(),
-					Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(), 
-					staticDevice.getCode(), ctr + "-EN.jpg").toString().replace(File.separator, "-"))
+			imageUrls.put(1, imageBaseUrl + Paths.get(lineup.getCode(),
+					Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(),
+					staticDevice.getCode(), "2.jpg").toString().replace(File.separator, "-"))
 					.toString().replace(File.separator, "/"));
-		}
+			
+			imageUrls.put(2, imageBaseUrl + Paths.get(lineup.getCode(),
+					Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(), 
+					staticDevice.getCode(), "2A.jpg").toString().replace(File.separator, "-"))
+					.toString().replace(File.separator, "/"));
 		
-		// TODO - Add packaging image
-		// Find which device is used per product first
-		// ctr is outside of loop since the next number will be the packaging
+			Brand fpBrand = brand;
+			if (brand.getId() != brand.getFeaturePhotoBrandId()) {
+				Map<String, String> options = new HashMap<>();
+				options.put("requireTitle", "false");
+				Brand.collection.getById(brand.getFeaturePhotoBrandId(), options);
+			}
+			
+			String fpBrandCode = fpBrand.getCode().toLowerCase();
+			if (fpBrandCode.length() == 0
+					|| Brand.isHeadCaseDesigns(fpBrand.getId()))
+				fpBrandCode = "headcase";
+			
+			int ctr = 1;
+			for (; ctr <= staticCase.getfeatureImageCount(); ctr++) {
+				
+				imageUrls.put((2+ctr), staticImageBaseUrl + Paths.get(fpBrandCode,
+						Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(), 
+						staticDevice.getCode(), ctr + "-EN.jpg").toString().replace(File.separator, "-"))
+						.toString().replace(File.separator, "/"));
+			}
+			
+			// TODO - Add packaging image
+			// Find which device is used per product first
+			// ctr is outside of loop since the next number will be the packaging
+		}
 		
 		return imageUrls;
 	}
