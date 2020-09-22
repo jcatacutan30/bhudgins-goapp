@@ -47,7 +47,6 @@ public class DeviceAttributeTableItemCollection
 		_preloaded = true;
 		
 		getAll();
-		
 	}
 	
 	@Override

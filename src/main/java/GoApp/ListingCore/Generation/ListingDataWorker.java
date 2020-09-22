@@ -647,7 +647,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 			}
 			
 			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("status"), 0, status);
-			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("visibility"), 0, 2);
+			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("visibility"), 0, 4);
 			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("quantity_and_stock_status"), 0, 1);
 			builderInt.add(item.getProductId(), CatalogProductAttribute.getId("tax_class_id"), 0, 2);
 			
@@ -667,7 +667,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 				childEA.addAll(lineupEA);
 				
 				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("status"), 0, 1);
-				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("visibility"), 0, 3);
+				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("visibility"), 0, 4);
 				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("quantity_and_stock_status"), 0, 1);
 				builderInt.add(child.getProductId(), CatalogProductAttribute.getId("tax_class_id"), 0, 2);
 				
