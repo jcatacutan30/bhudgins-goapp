@@ -6,7 +6,7 @@ public enum Language {
 
 	ADMIN(0L), EN_UK(1L), EN_US(2L), DE(3L),
 	FR(4L), IT(5L), JA(11L), ES(6L),
-	NL(7L);
+	NL(7L), SV(8L);
 	
 	public static final Language DEFAULT = EN_UK;
 	
