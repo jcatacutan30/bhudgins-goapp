@@ -51,7 +51,7 @@ public class GoApp extends Application {
 		
 		onUiLoad.add(new Runnable() {
 			public void run() {
-				Price.setLoadAllCurrencies(false);
+				Price.setLoadAllCurrencies(true);
 			}
 		});
 	}

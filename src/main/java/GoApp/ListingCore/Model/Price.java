@@ -14,7 +14,7 @@ public class Price {
 
 	private static Boolean loadAllCurrencies = true;
 	public static void setLoadAllCurrencies(Boolean loadAll) {
-//		loadAllCurrencies = loadAll;
+		loadAllCurrencies = loadAll;
 	}
 	
 	public static Double get(Currency currency, Long caseId, Long deviceDisplayId, Long priceCategoryId) throws Exception {
