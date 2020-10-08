@@ -91,7 +91,15 @@ public class Listing {
 
 		isG3dCustom = false;
 		
-		Brand brn = Brand.collection.getById(lineup.getBrandId());
+		Brand brn = null;
+		
+		try {
+			brn = Brand.collection.getById(lineup.getBrandId());
+		} catch (Exception exc) {
+			
+			JLog.error("Unable to find brand for " + lineup.getCode());
+			throw exc;
+		}
 		
 		if (!brn.isCustom())
 			return;
