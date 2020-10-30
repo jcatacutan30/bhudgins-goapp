@@ -80,7 +80,8 @@ public class CaseCollection extends AbstractEntityCollection<Case> implements Ti
 		
 		return new Case(dq.getLong("ProductColorID"),
 				dq.getString("ProductCode"), dq.getString("ColorCode"),
-				dq.getString("Description"), dq.getInt("FeatureImageCount"));
+				dq.getString("Description"), dq.getInt("FeatureImageCount"),
+				dq.getBoolean("HasStrawberryImage"));
 	}
 
 	@Override

@@ -206,7 +206,7 @@ public class Image {
 				.asList(new String[] { cse.getCode() });
 		
 		List<String> preferredDeviceImage = Arrays
-				.asList(new String[] { device.getCode(), "IPH11", "IPHX", "IPH6", "IPH7" });
+				.asList(new String[] { device.getCode(), "IPH12", "IPH11", "IPHX", "IPH6", "IPH7" });
 		
 		DeviceCase mainDeviceCase = getStaticDeviceCase(asmdc.get("main"),
 				preferredCaseImage, preferredDeviceImage);
@@ -221,11 +221,13 @@ public class Image {
 						device.getCode(), "1.jpg").toString().replace(File.separator, "-"))
 				.toString().replace(File.separator, "/"));
 		
-		
-		imageUrls.put(2, imageBaseUrl + Paths.get(lineup.getCode(), design.getCode(),
-				Paths.get(mainCase.getTypeCode(), mainCase.getColorCode(),
-						mainDevice.getCode(), "2-EN.jpg").toString().replace(File.separator, "-"))
-				.toString().replace(File.separator, "/"));
+		if (cse.hasStrawberry()) {
+			
+			imageUrls.put(2, imageBaseUrl + Paths.get(lineup.getCode(), design.getCode(),
+					Paths.get(mainCase.getTypeCode(), mainCase.getColorCode(),
+							mainDevice.getCode(), "2-EN.jpg").toString().replace(File.separator, "-"))
+					.toString().replace(File.separator, "/"));
+		}
 		
 		return imageUrls;
 	}

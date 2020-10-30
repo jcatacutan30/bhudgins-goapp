@@ -9,9 +9,10 @@ public class Case extends AbstractEntity {
 	String typeCode;
 	String colorCode;
 	Integer featureImageCount;
+	Boolean hasStrawberry;
 	String description;
 	
-	public Case(long caseId, String type, String color, String desc, int fpImgCount) {
+	public Case(long caseId, String type, String color, String desc, int fpImgCount, boolean hasStraw) {
 		
 		super(caseId, ("H" + type + color).replace("HHCCR", "HC"), desc);
 		
@@ -19,6 +20,7 @@ public class Case extends AbstractEntity {
 		colorCode = color;
 		featureImageCount = fpImgCount;
 		description = desc;
+		hasStrawberry = hasStraw;
 	}
 	
 	public String getTypeCode() {
@@ -27,6 +29,10 @@ public class Case extends AbstractEntity {
 	
 	public String getColorCode() {
 		return colorCode;
+	}
+	
+	public Boolean hasStrawberry() {
+		return hasStrawberry;
 	}
 	
 	public String _getPhoneProductKind() {
