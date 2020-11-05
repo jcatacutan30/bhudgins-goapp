@@ -316,8 +316,8 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 			
 			entityIds.add(item.getProductId().toString());
 
-			String sql = "DELETE FROM catalog_category_product "
-					+ "WHERE product_id IN (" + String.join(",", entityIds) + ")";
+			String sql = "DELETE FROM " + MageDb.table("catalog_category_product")
+					+ " WHERE product_id IN (" + String.join(",", entityIds) + ")";
 			
 			DataQuery dq = MageDb.getDQ();
 			dq.dataQuery(sql);
