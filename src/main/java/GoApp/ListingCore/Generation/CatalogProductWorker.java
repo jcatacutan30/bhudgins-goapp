@@ -1,5 +1,6 @@
 package GoApp.ListingCore.Generation;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -7,6 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Future;
+
+import javax.naming.OperationNotSupportedException;
+
+import com.jcraft.jsch.JSchException;
 
 import DataQuery.DataQuery;
 import GoApp.MageDb;
@@ -283,6 +288,8 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 		
 		builder.setSqlBytesLimit(100_000L);
 
+		clearCategories(items);
+
 		for (Listing item : items) {
 
 			for (Long catId : Category.getByParent(item))
@@ -296,6 +303,26 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 		}
 		
 		builder.done();
+	}
+	
+	private void clearCategories(Collection<Listing> items) throws OperationNotSupportedException, SQLException, JSchException {
+		
+		for (Listing item : items) {
+
+			Collection<String> entityIds = new ArrayList<>();
+			
+			for (Listing child : item.getChildren()) 
+				entityIds.add(child.getProductId().toString());
+			
+			entityIds.add(item.getProductId().toString());
+
+			String sql = "DELETE FROM catalog_category_product "
+					+ "WHERE product_id IN (" + String.join(",", entityIds) + ")";
+			
+			DataQuery dq = MageDb.getDQ();
+			dq.dataQuery(sql);
+			dq.close();
+		}
 	}
 	
 	private void insertCatalogInventoryStockStatusReplica(Collection<Listing> items) throws Exception {
