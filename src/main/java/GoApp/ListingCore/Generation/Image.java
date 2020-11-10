@@ -25,7 +25,7 @@ public class Image {
 	private static final String staticImageBaseUrl = "/staticimages/features/";
 	
 	@Deprecated
-	public static DeviceCase getMainDeviceCase(Collection<DeviceCase> deviceCases,
+	public static DeviceCase __getMainDeviceCase(Collection<DeviceCase> deviceCases,
 			List<String> preferredCase, List<String> preferredDevice) throws Exception {
 		
 		for (String pci : preferredCase) {
@@ -136,7 +136,7 @@ public class Image {
 				.asList(new String[] { "HC", "HTPCR", "HLBWH", "HTPBK" });
 		
 		List<String> preferredDeviceImage = Arrays
-				.asList(new String[] { "IPH11", "IPHX", "IPH6", "IPH7" });
+				.asList(new String[] { "IPH11PMAX", "IPH11", "IPHX" });
 		
 		Map<String, Collection<DeviceCase>> asmdc = getASMDC(brand, lineup);
 		
@@ -166,22 +166,22 @@ public class Image {
 					staticDevice.getCode(), "2A.jpg").toString().replace(File.separator, "-"))
 					.toString().replace(File.separator, "/"));
 		
-			Brand fpBrand = brand;
-			if (brand.getId() != brand.getFeaturePhotoBrandId()) {
-				Map<String, String> options = new HashMap<>();
-				options.put("requireTitle", "false");
-				Brand.collection.getById(brand.getFeaturePhotoBrandId(), options);
-			}
-			
-			String fpBrandCode = fpBrand.getCode().toLowerCase();
-			if (fpBrandCode.length() == 0
-					|| Brand.isHeadCaseDesigns(fpBrand.getId()))
-				fpBrandCode = "headcase";
+//			Brand fpBrand = brand;
+//			if (brand.getId() != brand.getFeaturePhotoBrandId()) {
+//				Map<String, String> options = new HashMap<>();
+//				options.put("requireTitle", "false");
+//				Brand.collection.getById(brand.getFeaturePhotoBrandId(), options);
+//			}
+//			
+//			String fpBrandCode = fpBrand.getCode().toLowerCase();
+//			if (fpBrandCode.length() == 0
+//					|| Brand.isHeadCaseDesigns(fpBrand.getId()))
+//				fpBrandCode = "headcase";
 			
 			int ctr = 1;
 			for (; ctr <= staticCase.getfeatureImageCount(); ctr++) {
 				
-				imageUrls.put((2+ctr), staticImageBaseUrl + Paths.get(fpBrandCode,
+				imageUrls.put((2+ctr), staticImageBaseUrl + Paths.get("2020",
 						Paths.get(staticCase.getTypeCode(), staticCase.getColorCode(), 
 						staticDevice.getCode(), ctr + "-EN.jpg").toString().replace(File.separator, "-"))
 						.toString().replace(File.separator, "/"));
@@ -206,7 +206,7 @@ public class Image {
 				.asList(new String[] { cse.getCode() });
 		
 		List<String> preferredDeviceImage = Arrays
-				.asList(new String[] { device.getCode(), "IPH12", "IPH11", "IPHX", "IPH6", "IPH7" });
+				.asList(new String[] { device.getCode(), "IPH12", "IPH11PMAX", "IPH11", "IPHX" });
 		
 		DeviceCase mainDeviceCase = getStaticDeviceCase(asmdc.get("main"),
 				preferredCaseImage, preferredDeviceImage);
