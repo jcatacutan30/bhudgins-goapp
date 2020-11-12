@@ -145,7 +145,7 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 	
 	private void _processBatch(Collection<Listing> items) throws Exception {
 		
-		JLog.debug("Image Gallery Worker Process Batch Entry");
+//		JLog.debug("Image Gallery Worker Process Batch Entry");
 		
 		if (!GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTITY_VARCHAR_IMAGES)
 				&& !GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTITY_MEDIA_GALLERY)
@@ -158,7 +158,7 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 		AbstractSqlBuilder<String> builderMediaGalleryValue = builderMediaGalleryValue(builderMediaGalleryValueDelete);
 		AbstractSqlBuilder<String> builderMediaGalleryValueToEntity = builderMediaGalleryValueToEntity();
 
-		JLog.debug("Image Gallery Worker Process Batch Loop");
+//		JLog.debug("Image Gallery Worker Process Batch Loop");
 		
 		for (Listing item : items) {
 			
@@ -173,9 +173,9 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 				item.getChildren().forEach(
 					i -> productIds.add(i.getProductId()));
 
-				JLog.debug("Removing image assignments: " + item.getLineup().toString());
+//				JLog.debug("Removing image assignments: " + item.getLineup().toString());
 				unassignImages(productIds);
-				JLog.debug("Removed image assignments: " + item.getLineup().toString());
+//				JLog.debug("Removed image assignments: " + item.getLineup().toString());
 			}
 
 			AbstractSqlBuilder<String> caproenmega = caProEnMeGa();
@@ -207,7 +207,7 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 				}
 			}
 
-			JLog.debug("Processing children images: " + item.getLineup().toString());
+//			JLog.debug("Processing children images: " + item.getLineup().toString());
 			
 			for (Listing child : item.getChildren()) {
 
@@ -244,13 +244,12 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 			
 			if (GenerationConfig.isIncluded(DataType.CATALOG_PROUCT_ENTITY_MEDIA_GALLERY_VALUE) ||
 					GenerationConfig.isIncluded(DataType.CATALOG_PRODUCT_ENTTY_MEDIA_GALLERY_VALUE_ENTITY)) {
-				
-				// Map<url, Map<attributeId, valueId>>
-				Map<String, Map<Long, Long>> savedImages = new HashMap<>();
-				
+
 				Lineup lineup = item.getLineup();
 				Brand brand = Brand.collection.getById(lineup.getBrandId());
-				
+
+				// Map<url, Map<attributeId, valueId>>
+				Map<String, Map<Long, Long>> savedImages = new HashMap<>();
 				try { savedImages = loadProductImageCache(lineup.getCode(), brand.getCode()); }
 				catch (Exception exc) { JLog.printStackTrace(exc); }
 			
@@ -270,8 +269,8 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 								JLog.error(new StringBuilder("IMAGE NOT FOUND _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _")
 										.append(System.lineSeparator()).append(url));
 								
-								for (String tmpUrl : savedImages.keySet())
-									JLog.debug(tmpUrl);
+//								for (String tmpUrl : savedImages.keySet())
+//									JLog.debug(tmpUrl);
 								
 								throw new Exception("Image not saved: " + url);
 							}
@@ -335,11 +334,10 @@ public class ImageGalleryWorker extends AbstractWorker<Listing> {
 		StringBuilder sqlBuilder = new StringBuilder("SELECT * FROM ")
 				.append(MageDb.table("catalog_product_entity_media_gallery"))
 				.append(" WHERE `value` LIKE '/").append(lineupCode).append("/%'")
-				.append(" OR `value` LIKE '/staticimages/features/")
-					.append(brandCode.toLowerCase()).append("/%'")
-				.append("GROUP BY `value`, `attribute_id`, `value_id` ORDER BY `value_id` DESC");
+				.append(" OR `value` LIKE '/staticimages/features/2020/%'")
+				.append(" GROUP BY `value`, `attribute_id`, `value_id` ORDER BY `value_id` DESC");
 		
-		JLog.debug(sqlBuilder.toString());
+//		JLog.debug(sqlBuilder.toString());
 		DataQuery dq = MageDb.getDQ();
 		dq.query(sqlBuilder.toString());
 		

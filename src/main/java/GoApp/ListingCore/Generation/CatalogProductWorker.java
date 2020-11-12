@@ -872,7 +872,7 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 						getStringBuilder().length())
 					.append(" ON DUPLICATE KEY UPDATE `type_id` = VALUES (`type_id`), `attribute_set_id` = VALUES (`attribute_set_id`)");
 				
-				JLog.debug(getStringBuilder().toString());
+//				JLog.debug(getStringBuilder().toString());
 				
 				DataQuery dq = MageDb.getDQ();
 				dq.dataQuery(getStringBuilder().toString());

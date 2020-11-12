@@ -567,7 +567,7 @@ public class ListingDataWorker extends AbstractWorker<Listing> {
 					dq.close();
 				}
 				catch (Exception exc) {
-					JLog.debug(getStringBuilder().toString());
+//					JLog.debug(getStringBuilder().toString());
 					throw exc;
 				}
 			}
