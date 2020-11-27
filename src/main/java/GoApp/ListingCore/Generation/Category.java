@@ -28,10 +28,10 @@ public class Category {
 		Collection<Long> cats = new ArrayList<>();
 		
 		Lineup lnp = parent.getLineup();
-//		Collection<String> codes = getLineupCategoryCodes(lnp.getId());
-//		for (String code : codes)
-//			cats.add(getByCode(code));
-//		
+		Collection<String> codes = getLineupCategoryCodes(lnp.getId());
+		for (String code : codes)
+			cats.add(getByCode(code));
+		
 		Brand brn = Brand.collection.getById(lnp.getBrandId());
 
 		if (!brn.isCustom())
@@ -82,11 +82,11 @@ public class Category {
 			cats.add(getByCode("Create Your Own"));
 		}
 		else {
-			Long brandCatId = getByCode(brn.getCode());
-			
-			if (brandCatId != null)
-				cats.add(brandCatId);
-			else JLog.error("No Brand Category found for " + lnp.getCode());
+//			Long brandCatId = getByCode(brn.getCode());
+//			
+//			if (brandCatId != null)
+//				cats.add(brandCatId);
+//			else JLog.error("No Brand Category found for " + lnp.getCode());
 		}
 	
 		return cats;
