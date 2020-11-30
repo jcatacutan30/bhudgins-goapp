@@ -216,8 +216,7 @@ public class LineupAttribute {
 	
 	private static synchronized void _setAttributeConfig(String attributeCode) throws SQLException, JSchException {
 		
-		String attributeIdSql = "(SELECT `attribute_id` FROM " + MageDb.table("eav_attribute")
-		+ " WHERE `attribute_code` = '" + attributeCode + "')";
+		String attributeIdSql = Long.toString(EavAttribute.getByCode(attributeCode));
 		
 		String sql = "INSERT IGNORE INTO " + MageDb.table("catalog_eav_attribute")
 					+ " (`attribute_id`, is_global, is_visible, is_searchable, additional_data, is_html_allowed_on_front,"
