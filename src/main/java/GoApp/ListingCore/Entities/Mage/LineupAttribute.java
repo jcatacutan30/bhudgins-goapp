@@ -129,6 +129,9 @@ public class LineupAttribute {
 					.append(lineupCode).append("'), `attribute_group_name`, `sort_order`, `default_id`, `attribute_group_code`, `tab_group_code` FROM ")
 				.append(MageDb.table("eav_attribute_group")).append(" WHERE `attribute_set_id` = 4")
 				.toString();
+		
+//		JLog.debug(sql);
+//		System.exit(1);
 	
 		DataQuery dq = MageDb.getDQ();
 		dq.dataQuery(sql);

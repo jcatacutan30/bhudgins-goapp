@@ -62,7 +62,8 @@ public class GenerationConfig {
 		Mode[] modes = new Mode[] { Mode.ALL };
 		setMode(modes);
 		
-		// include(DataType.CATALOG_CATEGORY_PRODUCT);
+//		include(DataType.EAV_VARIATION);
+//		include(DataType.EAV_EXTRA_ATTRIBUTES);
 	}
 	
 	public static void setAll() {
