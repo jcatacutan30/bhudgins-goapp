@@ -32,7 +32,6 @@ public class ListingVariationWorker extends AbstractWorker<Listing> {
 	
 	private void _process(Listing item) throws Exception {
 		
-//		JLog.fine("Fetching " + item.getLineup().getCode() + " designs");
 		item.populateChildren();
 		item.listingProgress.incrementProgress();
 		
@@ -41,7 +40,6 @@ public class ListingVariationWorker extends AbstractWorker<Listing> {
 		
 		if (GenerationConfig.isIncluded(DataType.EAV_VARIATION)) {
 			
-//			JLog.fine("Creating " + item.getLineup().getCode() + " attribute");
 			try { LineupAttribute.create(item.getLineup(), item.getChildren()); }
 			catch (Exception exc) { JLog.printStackTrace(exc); }
 		}

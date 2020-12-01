@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import javax.naming.OperationNotSupportedException;
 
@@ -288,7 +289,22 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 		
 		builder.setSqlBytesLimit(100_000L);
 
-		clearCategories(items);
+		boolean ok = false;
+		while (!ok) {
+			try {
+				clearCategories(items);
+				ok = true;
+			} catch (Exception exc) {
+				if (exc.getMessage().contains("timeout")) {
+					JLog.error(exc.getMessage());
+					JLog.error("Retrying in 5 seconds...");
+					TimeUnit.SECONDS.sleep(5);
+				}
+				else {
+					throw exc;
+				}
+			}
+		}
 
 		for (Listing item : items) {
 

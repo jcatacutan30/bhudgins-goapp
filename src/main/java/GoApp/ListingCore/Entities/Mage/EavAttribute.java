@@ -32,5 +32,7 @@ public class EavAttribute {
 			cache.put(dq.getString("attribute_code"),
 				dq.getLong("attribute_id"));
 		}
+		
+		dq.close();
 	}
 }
