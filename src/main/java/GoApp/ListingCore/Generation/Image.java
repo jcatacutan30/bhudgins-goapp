@@ -1,6 +1,9 @@
 package GoApp.ListingCore.Generation;
 
 import java.io.File;
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -133,7 +136,7 @@ public class Image {
 			Collection<Listing> children) throws Exception {
 		
 		List<String> preferredCaseImage = Arrays
-				.asList(new String[] { "HC", "HTPCR", "HLBWH", "HTPBK" });
+				.asList(new String[] { "HC", "HTPCR", "HLBWH", "HTPBK", "H6501" });
 		
 		List<String> preferredDeviceImage = Arrays
 				.asList(new String[] { "IPH11PMAX", "IPH11", "IPHX" });
@@ -230,6 +233,18 @@ public class Image {
 		}
 		
 		return imageUrls;
+	}
+	
+	
+	public static Boolean imageUrlExists(String path) throws IOException {
+		
+		URL url = new URL(path);
+		HttpURLConnection huc = (HttpURLConnection) url.openConnection();
+		huc.setRequestMethod("HEAD");
+		 
+		int responseCode = huc.getResponseCode();
+		
+		return (responseCode == HttpURLConnection.HTTP_OK);
 	}
 
 }

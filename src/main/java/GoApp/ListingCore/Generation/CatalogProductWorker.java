@@ -886,7 +886,7 @@ public class CatalogProductWorker extends AbstractWorker<Listing> {
 
 				getStringBuilder().delete(getStringBuilder().length() - 6,
 						getStringBuilder().length())
-					.append(" ON DUPLICATE KEY UPDATE `type_id` = VALUES (`type_id`), `attribute_set_id` = VALUES (`attribute_set_id`)");
+					.append(" ON DUPLICATE KEY UPDATE `type_id` = VALUES (`type_id`), `attribute_set_id` = VALUES (`attribute_set_id`), `updated_at` = NOW()");
 				
 //				JLog.debug(getStringBuilder().toString());
 				

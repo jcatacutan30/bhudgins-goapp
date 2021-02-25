@@ -69,6 +69,7 @@ public class GoApp extends Application {
 		
 		Setup.prepare();
 		bootstrap();
+		init();
 
         primaryStage.getProperties().put("StageName", "Primary");
         primaryStage.setScene(new Scene(new MainTabs()));
